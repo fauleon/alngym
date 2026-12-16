@@ -10,6 +10,7 @@ import { fmtClock, pluralWord, REGION_LABELS } from '../lib/format'
 import { isStandalone, setLocalPrefs } from '../lib/device'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
+import { WatchConnect } from '../components/WatchConnect'
 
 export default function Profile() {
   const { user, setUser, logout } = useAuth()
@@ -62,6 +63,7 @@ export default function Profile() {
           </div>
         </div>
 
+        <WatchConnect />
         <Section title="Saúde e treino">
           <div className="list">
             <ListRow

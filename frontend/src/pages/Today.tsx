@@ -8,6 +8,7 @@ import { Avatar, Button, ErrorBlock, Section, Skeleton } from '../components/ui'
 import { CountChips, ExerciseCard, SuspendedList, WeekStrip } from '../components/training'
 import { Ring } from '../components/charts'
 import { CheckinSheet } from '../components/CheckinSheet'
+import { NordicMark } from '../components/NordicMark'
 import { useAuth } from '../state/auth'
 import { useToast } from '../state/toast'
 import { openUrgent } from '../state/urgent'
@@ -95,6 +96,8 @@ export default function Today() {
   return (
     <>
       <div className="hero hero-standalone">
+        <NordicMark />
+        <div className="training-signature"><span /> ALN GYM <span className="signature-divider">/</span> FORÇA COM PROPÓSITO</div>
         <div className="hero-top">
           <div>
             <p className="hero-kicker">{today ? fmtDayLong(today) : ' '}</p>
@@ -185,7 +188,7 @@ export default function Today() {
         )}
       </div>
 
-      <main className="page">
+      <main className="page dashboard-page">
         {week.isError && <ErrorBlock error={week.error} retry={() => void week.refetch()} />}
 
         {w?.feedback_pending.map((f) => (
@@ -222,6 +225,7 @@ export default function Today() {
         {w && (
           <Section
             title="Sua semana"
+            className="dashboard-week"
             action={
               <Link className="section-link" to="/semana" viewTransition>
                 Tabela <ChevronRight size={16} aria-hidden />
@@ -233,7 +237,7 @@ export default function Today() {
         )}
 
         {day && day.items.length > 0 && (
-          <Section title="Exercícios de hoje">
+          <Section title="Exercícios de hoje" className="dashboard-exercises">
             <div className="stack">
               {day.items.map((it) => (
                 <ExerciseCard
@@ -256,7 +260,7 @@ export default function Today() {
         )}
 
         {w && w.suspended.length > 0 && (
-          <Section title="Fora do treino agora">
+          <Section title="Fora do treino agora" className="dashboard-suspended">
             <SuspendedList items={w.suspended} />
           </Section>
         )}

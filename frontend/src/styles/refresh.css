@@ -1,0 +1,64 @@
+/* Layout esportivo: dashboard amplo e navegação própria para cada tamanho. */
+:root { --brand:#5144df; --brand-ink:#4034c2; --brand-deep:#161c30; --bg:#f1f3f6; --grad-hero:radial-gradient(ellipse at 90% 10%,#364b55 0%,transparent 55%),linear-gradient(120deg,#121b29,#202639); --r-lg:24px; }
+.desktop-brand,.desktop-header { display:none; }
+.hero { background:var(--grad-hero); }
+.hero-title { letter-spacing:-.025em; }
+.today-focus { letter-spacing:-.02em; }
+.today-card { border:1px solid #ffffff24; background:#ffffff08; border-radius:24px; }
+.hero .btn-hero { background:#d4fc79; color:#172412; border-color:#d4fc79; box-shadow:0 8px 28px #0002; }
+.hero .btn-hero:hover { background:#e2ffa5; }
+.tile { border:1px solid var(--line); box-shadow:0 5px 22px #13243c05; border-radius:22px; }
+.section-title { letter-spacing:-.02em; }
+.device-panel { padding:24px; border:1px solid var(--line); background:var(--bg-elev); border-radius:24px; display:grid; gap:16px; }
+.device-heading { display:flex; align-items:center; gap:14px; }
+.device-heading svg { color:var(--brand); }
+.device-heading h2 { margin:0; font-size:20px; }
+.device-panel p { margin:0; line-height:1.6; }
+.device-reading { display:flex; align-items:baseline; gap:10px; padding:18px; background:var(--bg-sunk); border-radius:18px; }
+.device-reading strong { font-family:var(--font-display); font-size:52px; line-height:1; }
+@media (max-width: 899px) {
+ .athlete-app { max-width:720px; }
+ .athlete-app .hero { padding-top:calc(28px + var(--safe-t)); border-radius:0 0 32px 32px; }
+ .athlete-app .hero-title { font-size:clamp(32px,8vw,46px); }
+ .athlete-app .tabbar { bottom:calc(10px + var(--safe-b)); left:12px; right:12px; transform:none; width:auto; max-width:680px; margin:auto; border:1px solid var(--line); border-radius:24px; padding-bottom:0; box-shadow:0 12px 36px #14213920; }
+ .athlete-app .tab.active .tab-icon { background:var(--brand-soft); border-radius:12px; }
+ .athlete-app .page { padding-bottom:calc(110px + var(--safe-b)); }
+}
+@media (min-width:900px) {
+ .athlete-app { max-width:none; min-height:100vh; margin:0; padding:100px 40px 40px 272px; border:0; box-shadow:none; }
+ .athlete-app .desktop-brand { position:fixed; inset:0 auto 0 0; width:232px; padding:40px 26px; display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; align-content:flex-start; background:#141d2b; color:white; z-index:25; }
+ .desktop-brand strong { font-size:25px; letter-spacing:-1px; }
+ .desktop-brand strong span { color:#d4fc79; margin-left:4px; }
+ .desktop-brand small { font-size:9px; letter-spacing:1.5px; color:#acb8c9; width:100%; margin-top:12px; }
+ .athlete-app .tabbar { position:fixed; top:160px; bottom:auto; left:16px; right:auto; width:200px; max-width:none; transform:none; display:flex; flex-direction:column; height:auto; padding:0; gap:8px; background:transparent; border:0; box-shadow:none; z-index:26; }
+ .athlete-app .tab { width:100%; min-height:54px; display:flex; flex-direction:row; justify-content:flex-start; gap:14px; padding:12px 18px; border-radius:14px; color:#aebbd0; font-size:14px; }
+ .athlete-app .tab.active { background:#d4fc79; color:#152010; }
+ .athlete-app .tab-icon { background:transparent; }
+ .athlete-app .desktop-header { display:flex; align-items:center; justify-content:space-between; position:absolute; top:32px; left:272px; right:40px; color:var(--text-3); font-size:11px; letter-spacing:1.4px; }
+ .desktop-header a { color:var(--text); font-size:13px; letter-spacing:0; }
+ .athlete-app .hero { border-radius:28px; padding:32px; max-width:1440px; margin:0 auto 28px; }
+ .athlete-app .hero-title { font-size:46px; }
+ .athlete-app .today-card { max-width:none; margin-top:24px; display:grid; grid-template-columns:minmax(0,1fr) minmax(220px,340px); align-items:center; gap:20px; padding:24px; }
+ .athlete-app .today-card .today-gym { grid-column:2; }
+ .athlete-app .page { max-width:1440px; width:100%; padding:0; margin:0 auto; }
+ .athlete-app .dashboard-page { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr); gap:24px; align-items:start; }
+ .dashboard-page > * { min-width:0; margin:0; }
+ .dashboard-page > .feedback-card,.dashboard-page > .guide-banner { grid-column:1 / -1; }
+ .dashboard-page > .dashboard-week { grid-column:1 / -1; }
+ .dashboard-page > .dashboard-exercises { grid-column:1; }
+ .dashboard-page > .dashboard-suspended { grid-column:2; }
+ .dashboard-page > .section { padding:24px; border:1px solid var(--line); border-radius:24px; background:var(--bg-elev); }
+ .dashboard-page > .tiles { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+ .athlete-app .appbar { position:relative; top:auto; max-width:1440px; width:100%; margin:0 auto 28px; padding:0; background:transparent; color:var(--text); }
+}
+@media (min-width:1500px) { .athlete-app { padding-left:300px; padding-right:68px; } .athlete-app .desktop-header { left:300px; right:68px; } }
+@media print { .desktop-brand,.desktop-header { display:none!important; } .athlete-app { padding:0; } }
+@media (max-width:430px) {
+ .athlete-app { --pad:20px; }
+ .athlete-app .today-focus { font-size:32px; line-height:1.05; }
+ .athlete-app .today-card { padding:20px; }
+ .athlete-app .hero .btn { min-height:54px; border-radius:16px; }
+ .device-panel { padding:20px; }
+ input,select,textarea { font-size:16px; }
+}
+@media (max-width:360px) { .athlete-app { --pad:14px; } .athlete-app .today-card { padding:14px; } .athlete-app .today-focus { font-size:27px; } }

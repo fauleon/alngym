@@ -43,3 +43,9 @@ As chaves do `railway.json` correspondem à [referência de configuração](http
 5. Ensaiar backup/restauração PostgreSQL em banco isolado e registrar evidência; o README contém o procedimento, ainda não executado.
 
 Continuam pendentes: piloto em iPhone/Android reais; A11 queda de rede durante descanso; A15 VoiceOver, texto ampliado, teclado e monocromático; A16 rede lenta; verificação completa de A17 no navegador compartilhado; revisão dos textos com profissional responsável. Push permanece fora da implementação atual e exige decisão de escopo.
+
+## Identidade visual ALN Digital — 16/12/2026
+
+Aplicadas Manrope local (licença OFL incluída), paleta mineral/papel/lima, árvore geométrica inspirada em Yggdrasil, novos estilos de componentes, navegação responsiva, ícones e splash screens coerentes. Referência: https://alndigital.com.br/ e seus styles.css/home.css.
+
+Validação: build TypeScript/Vite/PWA aprovado; teste frontend aprovado; inspeção visual de Hoje e Perfil em Chrome desktop e viewport 393×852. Ajustado contraste de texto sobre lima. Não foi feito teste em Safari/iPhone físico nem revisão visual de todas as telas. Integração Zepp continua pendente conforme INTEGRACAO-RELOGIO.md.

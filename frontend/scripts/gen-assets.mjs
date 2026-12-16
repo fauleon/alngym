@@ -8,12 +8,12 @@ import sharp from 'sharp'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public')
 
 const grad = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#6a4cff"/><stop offset="0.55" stop-color="#4f7bff"/><stop offset="1" stop-color="#22c3ff"/>
+  <stop offset="0" stop-color="#18230f"/><stop offset="0.55" stop-color="#111914"/><stop offset="1" stop-color="#26351a"/>
 </linearGradient>`
-const glyph = `<path d="M28 76 L50 22 L72 76" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="34" y1="58" x2="66" y2="58" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<rect x="24" y="49" width="9" height="18" rx="3" fill="#fff"/>
-<rect x="67" y="49" width="9" height="18" rx="3" fill="#fff"/>`
+const glyph = `<path d="M28 76 L50 22 L72 76" fill="none" stroke="#d6ff62" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="34" y1="58" x2="66" y2="58" stroke="#d6ff62" stroke-width="6" stroke-linecap="round"/>
+<rect x="24" y="49" width="9" height="18" rx="3" fill="#d6ff62"/>
+<rect x="67" y="49" width="9" height="18" rx="3" fill="#d6ff62"/>`
 
 /** rx: cantos arredondados (favicon/ícone comum); 0 para ícone que o sistema recorta. */
 const logo = (rx) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${grad}</defs><rect width="100" height="100" rx="${rx}" fill="url(#g)"/>${glyph}</svg>`
@@ -25,10 +25,10 @@ const splash = (w, h) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#241a78"/><stop offset="0.55" stop-color="#3626b8"/><stop offset="1" stop-color="#2c4bd0"/>
+      <stop offset="0" stop-color="#090b0c"/><stop offset="0.55" stop-color="#151a1b"/><stop offset="1" stop-color="#18230f"/>
     </linearGradient>
-    <radialGradient id="glow1" cx="1" cy="0" r="0.75"><stop offset="0" stop-color="#22c3ff" stop-opacity="0.32"/><stop offset="1" stop-color="#22c3ff" stop-opacity="0"/></radialGradient>
-    <radialGradient id="glow2" cx="0" cy="1" r="0.7"><stop offset="0" stop-color="#7a5cff" stop-opacity="0.55"/><stop offset="1" stop-color="#7a5cff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow1" cx="1" cy="0" r="0.75"><stop offset="0" stop-color="#26351a" stop-opacity="0.32"/><stop offset="1" stop-color="#26351a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow2" cx="0" cy="1" r="0.7"><stop offset="0" stop-color="#d6ff62" stop-opacity="0.55"/><stop offset="1" stop-color="#d6ff62" stop-opacity="0"/></radialGradient>
     ${grad}
   </defs>
   <rect width="${w}" height="${h}" fill="url(#bg)"/>

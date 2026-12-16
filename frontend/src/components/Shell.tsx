@@ -56,7 +56,9 @@ export function AthleteShell() {
     { to: '/perfil', label: 'Perfil', icon: <UserRound size={22} aria-hidden /> },
   ]
   return (
-    <div className="app">
+    <div className="app athlete-app">
+      <aside className="desktop-brand"><Logo size={40} /><strong>ALN<span>GYM</span></strong><small>SEU RITMO. SUA EVOLUÇÃO.</small></aside>
+      <header className="desktop-header"><span>SEU ESPAÇO DE TREINO</span><NavLink to="/relatorio">Ver meu relatório ↗</NavLink></header>
       <Suspense fallback={<PageFallback />}>
         <Outlet />
       </Suspense>
