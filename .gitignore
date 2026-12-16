@@ -1,0 +1,26 @@
+# dependências e builds
+node_modules/
+frontend/dist/
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# bancos locais (dados de saúde: nunca versionar)
+*.db
+*.db-wal
+*.db-shm
+
+# segredos e ambiente local
+.env
+.env.*
+!.env.example
+artifacts/
+*.dump
+*.backup
+
+# editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

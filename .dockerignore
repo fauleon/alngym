@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/.env
+**/.env.*
+.git
+*.md
+**/*.docx
+**/*.dump
+**/*.backup
+artifacts
