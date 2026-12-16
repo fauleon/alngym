@@ -26,21 +26,24 @@ Aviso não bloqueante: Starlette informa descontinuação de seu suporte ao clie
 
 O smoke de produção utiliza SQLite isolado e não substitui validação de Docker/PostgreSQL. Não houve novo QA visual nesta revisão. O QA visual descrito no Word pertence à entrega anterior.
 
-## Publicação bloqueada
+## Publicação Railway — 16/12/2026
 
-O Railway permitiu listar projetos, sem ALN Gym entre os existentes. A tentativa de criar `ALN Gym` foi recusada com `Unauthorized. Please run railway login again`. Foi iniciado `railway login` para o usuário concluir no navegador. Nenhum projeto, banco, domínio ou deployment novo foi confirmado.
+Publicação autorizada pelo dono em https://gym.alndigital.com.br. Projeto ALN Gym separado do site principal, serviço alngym e PostgreSQL dedicado.
 
-Docker não está instalado na máquina. A imagem ainda precisa ser construída localmente em máquina com Docker ou pelo builder remoto do Railway.
+- Projeto: `1a7d0a7d-c811-481d-b9d5-b7305878afb1`.
+- Deployment: `0629deba-1fdf-4af4-9c13-391f2ed9777b`, estado `SUCCESS`; Docker construído pelo Railway e healthcheck aprovado.
+- Ambiente production, PostgreSQL, cookies seguros e `SEED_DEMO=false`.
+- Conta inicial `auleon.aln`, senha exclusiva com troca obrigatória. Credencial em arquivo local ignorado `artifacts/production-first-access.txt`.
+- Cloudflare: CNAME `gym` para `2x1vb0qi.up.railway.app` (DNS only), TXT de verificação criado; ambos confirmados no DNS público. Site principal preservado.
+- Railway confirmou domínio verificado, DNS propagado e certificado HTTPS válido. Smoke no domínio final: health, página, manifest e service worker 200; login 200, troca obrigatória ativa, cookie Secure, sessão 200, logout 200 e acesso após logout 401. O resolvedor local ainda tinha cache negativo; o teste usou o IP retornado pelo DNS público, preservando hostname e validação TLS.
 
-As chaves do `railway.json` correspondem à [referência de configuração](https://docs.railway.com/config-as-code/reference), que agora informa descontinuação do formato. Para a publicação, configurar Dockerfile e healthcheck diretamente no serviço; não depender apenas do arquivo legado.
+Dockerfile e healthcheck foram configurados diretamente no serviço. O `railway.json` legado permanece no projeto, mas não é a única fonte dessa configuração.
 
 ## Próximas etapas
 
-1. Concluir autenticação Railway; criar projeto, PostgreSQL e serviço do app.
-2. Configurar referência `DATABASE_URL`, senha inicial forte, ambiente de produção, domínio HTTPS e `PUBLIC_URL`; manter `SEED_DEMO=false`.
-3. Construir/publicar a imagem e verificar `SUCCESS`, logs, healthcheck, login e PWA no domínio final.
-4. Primeiro acesso real pelo dono, troca da senha e guarda dos códigos de recuperação.
-5. Ensaiar backup/restauração PostgreSQL em banco isolado e registrar evidência; o README contém o procedimento, ainda não executado.
+1. Primeiro acesso real pelo dono, troca da senha e guarda dos códigos de recuperação.
+2. Instalar no iPhone pelo Safari: Compartilhar → Adicionar à Tela de Início.
+3. Ensaiar backup/restauração PostgreSQL em banco isolado e registrar evidência; o README contém o procedimento, ainda não executado.
 
 Continuam pendentes: piloto em iPhone/Android reais; A11 queda de rede durante descanso; A15 VoiceOver, texto ampliado, teclado e monocromático; A16 rede lenta; verificação completa de A17 no navegador compartilhado; revisão dos textos com profissional responsável. Push permanece fora da implementação atual e exige decisão de escopo.
 
