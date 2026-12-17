@@ -1,8 +1,8 @@
 # Agenda semanal e biblioteca de exercícios
 
-## Semana inicial do guia de referência
+## Agenda original do guia · duas sessões de força
 
-A agenda é editável por plano. A segunda-feira inicia o calendário. O treino de peito começa na terça, conforme o guia que originou o projeto. Na demonstração, usar datas relativas ou uma semana fictícia identificada. Em produção, calcular “hoje” pelo fuso do aluno.
+Esse modelo é uma opção. A agenda é editável por plano. A segunda-feira inicia o calendário. O treino de peito começa na terça, conforme o guia que originou o projeto. Na demonstração, usar datas relativas ou uma semana fictícia identificada. Em produção, calcular “hoje” pelo fuso do aluno.
 
 | Dia | O que aparece ao abrir | Itens com cautela e restrições |
 |---|---|---|
@@ -42,3 +42,19 @@ As doses abaixo reproduzem propostas do guia pessoal anterior. Inicializar catá
 - No painel, mover “Peito e tríceps” para segunda mostra prévia de como terça e o restante da semana ficarão. O profissional escolhe a data de início. Uma edição futura não reescreve uma sessão concluída.
 - Oferecer opção “academia sem este modelo de máquina”. Exibir variantes autorizadas e suas imagens. Se nenhuma estiver autorizada, permitir pular o item e registrar o motivo.
 - Aulas externas de fisiculturismo podem ser links de referência de técnica. Para o aluno, a dose exibida e a execução autorizada vêm do seu plano vigente.
+
+## Semana distribuída · segunda opção de agenda
+
+Mostrar sete cartões com treino e botão de ação nos dias com itens iniciáveis. Para o caso de referência, a bicicleta é diária. Os blocos de força abaixo são uma **opção de organização a aplicar dentro da frequência de força orientada**. A divisão preserva os exercícios e o número de séries semanais do guia. Não adicionar sete dias de carga ao plano de duas sessões nem tratar frequência desconhecida como aprovação.
+
+| Dia | Atividade diária já relatada | Bloco de força que pode ser alocado, dentro da orientação |
+|---|---|---|
+| Segunda | Bicicleta | Quadríceps com perna apoiada, respeitando o joelho |
+| Terça | Bicicleta | Peito e tríceps: supino sentado com encosto e extensão apoiada |
+| Quarta | Bicicleta | Panturrilha sentada sem carga adicional |
+| Quinta | Bicicleta | Contração de glúteos apoiada |
+| Sexta | Bicicleta | Costas: remada com apoio no peito, que também envolve o bíceps |
+| Sábado | Bicicleta | Flexora sentada, conforme ajuste e orientação para o joelho |
+| Domingo | Bicicleta | Rosca de bíceps sentada com encosto |
+
+O bloco opcional é movido da ocorrência original, não copiado. Quem mantiver a frequência de dois dias continua vendo treino de bicicleta nos sete dias e força nos dois dias escolhidos. O retorno de sintomas é um cartão complementar, nunca a única atividade de um dia que tenha bicicleta prevista. A referência de 20–30 min é o total diário relatado; minutos de aquecimento contam nesse total.

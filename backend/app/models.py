@@ -71,6 +71,8 @@ class User(Base):
     prefs: Mapped[dict] = mapped_column(JSON, default=dict)
     current_gym_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     wellhub: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Perfil clínico informado (arquivo 02, seção 3): condições, ligamento do joelho, ajoelhar dói.
+    clinical_profile: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = created()
 
 
@@ -133,6 +135,19 @@ class ExerciseVariant(Base):
     alternatives: Mapped[list] = mapped_column(JSON, default=list)
     figure: Mapped[str | None] = mapped_column(String(64), nullable=True)
     content_version: Mapped[int] = mapped_column(Integer, default=1)
+    # Catálogo com semáforo (arquivo 02). Variantes antigas ficam com base_color nulo.
+    base_color: Mapped[str | None] = mapped_column(String(10), nullable=True)  # verde|amarelo|vermelho
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    limit_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    group_key: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    location: Mapped[str | None] = mapped_column(String(12), nullable=True)  # academia|casa|ambos
+    phase: Mapped[str | None] = mapped_column(String(10), nullable=True)  # 1|2|3|medico
+    knee_min: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    knee_max: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    sources: Mapped[list] = mapped_column(JSON, default=list)
+    swaps: Mapped[list] = mapped_column(JSON, default=list)
+    catalog_tag: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = created()
 
 
@@ -172,6 +187,12 @@ class PlanVersion(Base):
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = created()
     published_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    # Programa do treino pronto: modelo de origem, segunda da semana 1 e tetos por semana.
+    program: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    origin_template: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    needs_review: Mapped[bool] = mapped_column(Boolean, default=False)
+    confirmed_by: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
 
 class PlanDay(Base):
@@ -206,6 +227,11 @@ class PlanItem(Base):
     warmup_s: Mapped[int | None] = mapped_column(Integer, nullable=True)
     optional: Mapped[bool] = mapped_column(Boolean, default=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    block: Mapped[str | None] = mapped_column(String(12), nullable=True)  # forca|coluna|mobilidade|cardio
+    essential: Mapped[bool] = mapped_column(Boolean, default=False)
+    effort_max: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    hold_s_max: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    limit_ack: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 # ---------------------------------------------------------------- regras clínicas
@@ -218,6 +244,10 @@ class Clearance(Base):
     variant_id: Mapped[str] = fk("exercise_variants.id", ondelete="RESTRICT")
     status: Mapped[str] = mapped_column(String(12), default="active")  # active|pending|revoked
     conditions: Mapped[str | None] = mapped_column(Text, nullable=True)
+    scope: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    precautions: Mapped[bool] = mapped_column(Boolean, default=False)
+    frequency_per_week: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    daily: Mapped[bool] = mapped_column(Boolean, default=False)
     max_sets: Mapped[int | None] = mapped_column(Integer, nullable=True)
     max_reps: Mapped[int | None] = mapped_column(Integer, nullable=True)
     max_load_kg: Mapped[Decimal | None] = mapped_column(KG, nullable=True)
@@ -235,6 +265,18 @@ class Clearance(Base):
     created_at: Mapped[datetime] = created()
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     revoked_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class ExecutionAdjustment(Base):
+    __tablename__ = "execution_adjustments"
+    __table_args__ = (UniqueConstraint("patient_id", "clearance_id", "local_date", "gym_key"),)
+    id: Mapped[str] = pk()
+    patient_id: Mapped[str] = fk("users.id")
+    clearance_id: Mapped[str] = fk("clearances.id")
+    local_date: Mapped[date] = mapped_column(Date)
+    gym_key: Mapped[str] = mapped_column(String(36), default="home")
+    details: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = created()
 
 
 class Restriction(Base):
@@ -308,6 +350,8 @@ class CheckIn(Base):
     red_flags_none: Mapped[bool] = mapped_column(Boolean, default=False)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     client_uuid: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
+    # Dor que desce para a perna, formigamento ou dormência: nenhum|habitual|novo|pior
+    leg_symptoms: Mapped[str | None] = mapped_column(String(12), nullable=True)
     created_at: Mapped[datetime] = created()
 
 
@@ -329,6 +373,9 @@ class WorkoutSession(Base):
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     gym_id: Mapped[str | None] = fk("gyms.id", nullable=True, ondelete="SET NULL", index=False)
     client_key: Mapped[str] = mapped_column(String(64))
+    location: Mapped[str] = mapped_column(String(12), default="academia")  # academia|casa
+    short: Mapped[bool] = mapped_column(Boolean, default=False)
+    source_weekday: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = created()
 
 
@@ -652,4 +699,96 @@ class Invite(Base):
     used_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
     used_by_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
     revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
+    created_at: Mapped[datetime] = created()
+
+
+# ---------------------------------------------------------------- catálogo, fontes e treinos prontos
+
+
+class Evidence(Base):
+    """Fontes do arquivo 03 (E01..E23), mais CT (critério técnico) e RM (regra médica)."""
+
+    __tablename__ = "evidence"
+    id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    title: Mapped[str] = mapped_column(Text)
+    ref: Mapped[str | None] = mapped_column(Text, nullable=True)
+    year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    kind: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    weight: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    app_text: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(16), default="ativa")  # ativa|com_ressalva|retirada
+    reviewed_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
+class WorkoutTemplate(Base):
+    """Treino pronto versionado. Publicado não muda; "usar" copia para um rascunho do aluno."""
+
+    __tablename__ = "workout_templates"
+    __table_args__ = (UniqueConstraint("slug", "version", name="uq_template_slug_version"),)
+    id: Mapped[str] = pk()
+    slug: Mapped[str] = mapped_column(String(60), index=True)
+    version: Mapped[str] = mapped_column(String(20))
+    name: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(30), default="aguardando_confirmacao")
+    profile_target: Mapped[list] = mapped_column(JSON, default=list)
+    location: Mapped[str] = mapped_column(String(12), default="academia")
+    data: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = created()
+
+
+class PatientLimit(Base):
+    """Limites que mudam com a liberação (ex.: bike_min, bike_max). Nunca apagar: o mais recente vale."""
+
+    __tablename__ = "patient_limits"
+    id: Mapped[str] = pk()
+    patient_id: Mapped[str] = fk("users.id")
+    kind: Mapped[str] = mapped_column(String(30))
+    value: Mapped[float] = mapped_column(Float)
+    set_by_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    set_by_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    valid_until: Mapped[date | None] = mapped_column(Date, nullable=True)
+    created_at: Mapped[datetime] = created()
+
+
+class DayOverride(Base):
+    """Ajuste de um dia: treino em casa, não fui, treino movido (sai daqui) ou recebido (entra aqui)."""
+
+    __tablename__ = "day_overrides"
+    __table_args__ = (UniqueConstraint("patient_id", "local_date", name="uq_day_override"),)
+    id: Mapped[str] = pk()
+    patient_id: Mapped[str] = fk("users.id")
+    local_date: Mapped[date] = mapped_column(Date, index=True)
+    kind: Mapped[str] = mapped_column(String(12))  # home|skipped|moved|swap_in
+    source_weekday: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    moved_to: Mapped[date | None] = mapped_column(Date, nullable=True)
+    note: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    created_at: Mapped[datetime] = created()
+
+# Personal workout library (v2). Published session snapshots remain separate.
+class PersonalWorkout(Base):
+    __tablename__ = "personal_workouts"
+    __table_args__ = (UniqueConstraint("patient_id", "import_key"),)
+    id: Mapped[str] = pk()
+    patient_id: Mapped[str] = fk("users.id")
+    name: Mapped[str] = mapped_column(String(120))
+    focuses: Mapped[list] = mapped_column(JSON, default=list)
+    items: Mapped[list] = mapped_column(JSON, default=list)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    archived: Mapped[bool] = mapped_column(Boolean, default=False)
+    favorite: Mapped[bool] = mapped_column(Boolean, default=False)
+    import_key: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    created_at: Mapped[datetime] = created()
+
+
+class WorkoutSchedule(Base):
+    __tablename__ = "workout_schedules"
+    id: Mapped[str] = pk()
+    patient_id: Mapped[str] = fk("users.id")
+    operation_id: Mapped[str] = mapped_column(String(64))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    __table_args__ = (UniqueConstraint("patient_id", "operation_id"),)
+    local_date: Mapped[date] = mapped_column(Date)
+    recurring: Mapped[bool] = mapped_column(Boolean, default=False)
+    version_id: Mapped[str] = fk("plan_versions.id")
     created_at: Mapped[datetime] = created()

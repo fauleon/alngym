@@ -78,6 +78,12 @@ export interface Decision {
   restriction_id: string | null
   clearance_id: string | null
   review_id: string | null
+  color_source?: string | null
+  limit?: string | null
+  sources?: string[] | null
+  swaps?: string[] | null
+  requires_ack?: boolean
+  day_mode?: string | null
 }
 
 export interface VariantBrief {
@@ -92,6 +98,14 @@ export interface VariantBrief {
   muscles: string[]
   side_label: string | null
   custom: boolean
+  base_color?: 'verde' | 'amarelo' | 'vermelho' | null
+  group_key?: string | null
+  location?: string | null
+  phase?: string | null
+  limit?: string | null
+  sources?: string[]
+  swaps?: string[]
+  active?: boolean
 }
 
 export interface Cue {
@@ -137,6 +151,12 @@ export interface Dose {
   text: string
   rest_text: string | null
   optional?: boolean
+  hold_s_max?: number | null
+  block?: 'forca' | 'coluna' | 'mobilidade' | 'cardio' | null
+  essential?: boolean
+  effort_max?: number | null
+  limit_ack?: boolean
+  capped?: boolean
 }
 
 export interface WeekItem {
@@ -152,7 +172,25 @@ export interface WeekItem {
   progress: { sets_done: number; minutes_done: number }
 }
 
-export type DayStatus = 'rest' | 'in_progress' | 'done' | 'partial' | 'missed' | 'today' | 'planned'
+export type DayStatus = 'rest' | 'in_progress' | 'done' | 'done_home' | 'partial' | 'missed' | 'today' | 'planned' | 'moved' | 'skipped'
+
+export interface DayOverride {
+  kind: 'home' | 'skipped' | 'moved' | 'swap_in'
+  moved_to: string | null
+  source_weekday: number | null
+  note: string | null
+}
+
+export type DayMode = 'normal' | 'leve_pernas' | 'leve' | 'parar' | 'emergencia' | 'nao_avaliado'
+
+export interface ProgramWeek {
+  week: number
+  of: number
+  start: string
+  sets_max: number | null
+  effort_max: number | null
+  bike_min: number | null
+}
 export type SessionStatus = 'open' | 'finished' | 'interrupted'
 
 export interface SessionBrief {
@@ -185,6 +223,8 @@ export interface WeekDay {
   status: DayStatus
   sessions: SessionBrief[]
   cardio: Cardio | null
+  override?: DayOverride | null
+  has_essential?: boolean
 }
 
 export interface Hold {
@@ -231,6 +271,65 @@ export interface Week {
   region_status: Record<string, string>
   open_session: SessionBrief | null
   days: WeekDay[]
+  day_mode?: DayMode
+  day_mode_text?: string | null
+  program?: ProgramWeek | null
+  notice?: { code: string; text: string; alternatives: VariantBrief[] } | null
+  missed_text?: string | null
+}
+
+export interface RuleIssue {
+  codigo: string
+  dia?: number | null
+  exercicio_id?: string
+  item_id?: string
+  mensagem: string
+  motivo?: string
+  limite?: unknown
+  substitutos?: string[]
+}
+
+export interface PlanCheck {
+  pode_publicar: boolean
+  erros: RuleIssue[]
+  avisos: RuleIssue[]
+  precisa_confirmar: boolean
+  regras_novas: boolean
+}
+
+export interface TemplateBrief {
+  slug: string
+  version: string
+  name: string
+  status: string
+  location: string
+  days: number
+  fits_profile: boolean
+  can_apply: boolean
+  fit_text: string | null
+  colors: Record<'green' | 'yellow' | 'red', number>
+}
+
+export interface ClinicalProfile {
+  conditions: string[]
+  knee_ligament: 'tendao' | 'lcp' | 'nao_sei' | null
+  kneeling_pain: boolean | null
+  phase: number
+  features: Record<string, boolean>
+  condition_options: { id: string; label: string }[]
+  pending_questions: string[]
+}
+
+export interface EvidenceRow {
+  id: string
+  title: string
+  ref: string | null
+  year: number | null
+  kind: string | null
+  weight: string | null
+  url: string | null
+  text: string
+  status: string
 }
 
 export interface LibraryItem extends VariantBrief {
@@ -339,6 +438,7 @@ export interface VariantDetail {
   links: { id: string; url: string; title: string }[]
   history: { session_id: string; date: string; status: string; gym_id: string | null; gym_name: string | null; sets: SetLog[] }[]
   alternatives: (VariantBrief & { decision: Decision })[]
+  evidence?: EvidenceRow[]
   suggestions: Suggestion[]
   hold: Hold | null
 }
@@ -429,6 +529,8 @@ export interface CheckInResult {
   hold: Hold | null
   effects: string[]
   message: string | null
+  day_mode?: DayMode
+  day_mode_text?: string | null
 }
 
 export interface Review {
@@ -473,6 +575,9 @@ export interface PlanVersion {
   note: string | null
   created_at: string
   published_at: string | null
+  program?: { start: string; semanas: unknown[]; template?: string } | null
+  origin_template?: string | null
+  needs_review?: boolean
   days: PlanDay[]
 }
 

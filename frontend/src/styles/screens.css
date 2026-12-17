@@ -2462,3 +2462,34 @@ a.clear-name {
 .status.lib-state {
   border-radius: 12px;
 }
+
+/* ---- catálogo com semáforo: avisos da ficha, fontes, essenciais ---- */
+.ex-star,
+.ico-star {
+  color: var(--warn-fg);
+  font-weight: 700;
+}
+.issue-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 6px;
+}
+.issue-list li {
+  line-height: 1.4;
+}
+.issue-red li::marker {
+  color: var(--bad);
+}
+.issue-yellow li::marker {
+  color: var(--warn);
+}
+.evidence-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 10px;
+}
+.evidence-list a {
+  text-decoration: underline;
+}

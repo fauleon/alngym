@@ -12,7 +12,7 @@ from . import db as dbmod
 from .config import settings
 from .db import Base
 from .errors import not_found
-from .routers import account, auth, care, clinical, gyms, health, nutrition, plan, training
+from .routers import account, auth, care, clinical, gyms, health, nutrition, plan, program, training, workouts
 from .security import CSRFMiddleware, SecurityHeadersMiddleware
 from .seed import run_seed
 
@@ -28,8 +28,10 @@ mimetypes.add_type("font/woff2", ".woff2")
 def init_database(url: str | None = None) -> None:
     dbmod.configure(url)
     from . import models  # noqa: F401  (registra as tabelas)
+    from .migrate import run_migrations
 
-    Base.metadata.create_all(dbmod.engine)
+    # Alembic: banco novo recebe o esquema completo; banco antigo recebe só o que falta.
+    run_migrations(dbmod.engine)
     with dbmod.SessionLocal() as session:
         run_seed(session)
 
@@ -87,7 +89,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     def health_check():
         return {"ok": True, "version": APP_VERSION}
 
-    for module in (auth, account, training, clinical, plan, gyms, nutrition, health, care):
+    for module in (auth, account, training, clinical, plan, program, gyms, nutrition, health, care, workouts):
         app.include_router(module.router)
     mount_frontend(app)
     return app

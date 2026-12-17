@@ -63,11 +63,12 @@ export interface RequestOptions {
   body?: unknown
   signal?: AbortSignal
   form?: FormData
+  headers?: Record<string, string>
 }
 
 export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T> {
   const method = opts.method ?? (opts.body !== undefined || opts.form ? 'POST' : 'GET')
-  const headers: Record<string, string> = { Accept: 'application/json', 'X-ALN-CSRF': '1' }
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-ALN-CSRF': '1', ...opts.headers }
   let body: BodyInit | undefined
   if (opts.form) {
     body = opts.form

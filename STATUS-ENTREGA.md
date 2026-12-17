@@ -26,24 +26,21 @@ Aviso não bloqueante: Starlette informa descontinuação de seu suporte ao clie
 
 O smoke de produção utiliza SQLite isolado e não substitui validação de Docker/PostgreSQL. Não houve novo QA visual nesta revisão. O QA visual descrito no Word pertence à entrega anterior.
 
-## Publicação Railway — 16/12/2026
+## Publicação bloqueada
 
-Publicação autorizada pelo dono em https://gym.alndigital.com.br. Projeto ALN Gym separado do site principal, serviço alngym e PostgreSQL dedicado.
+O Railway permitiu listar projetos, sem ALN Gym entre os existentes. A tentativa de criar `ALN Gym` foi recusada com `Unauthorized. Please run railway login again`. Foi iniciado `railway login` para o usuário concluir no navegador. Nenhum projeto, banco, domínio ou deployment novo foi confirmado.
 
-- Projeto: `1a7d0a7d-c811-481d-b9d5-b7305878afb1`.
-- Deployment: `0629deba-1fdf-4af4-9c13-391f2ed9777b`, estado `SUCCESS`; Docker construído pelo Railway e healthcheck aprovado.
-- Ambiente production, PostgreSQL, cookies seguros e `SEED_DEMO=false`.
-- Conta inicial `auleon.aln`, senha exclusiva com troca obrigatória. Credencial em arquivo local ignorado `artifacts/production-first-access.txt`.
-- Cloudflare: CNAME `gym` para `2x1vb0qi.up.railway.app` (DNS only), TXT de verificação criado; ambos confirmados no DNS público. Site principal preservado.
-- Railway confirmou domínio verificado, DNS propagado e certificado HTTPS válido. Smoke no domínio final: health, página, manifest e service worker 200; login 200, troca obrigatória ativa, cookie Secure, sessão 200, logout 200 e acesso após logout 401. O resolvedor local ainda tinha cache negativo; o teste usou o IP retornado pelo DNS público, preservando hostname e validação TLS.
+Docker não está instalado na máquina. A imagem ainda precisa ser construída localmente em máquina com Docker ou pelo builder remoto do Railway.
 
-Dockerfile e healthcheck foram configurados diretamente no serviço. O `railway.json` legado permanece no projeto, mas não é a única fonte dessa configuração.
+As chaves do `railway.json` correspondem à [referência de configuração](https://docs.railway.com/config-as-code/reference), que agora informa descontinuação do formato. Para a publicação, configurar Dockerfile e healthcheck diretamente no serviço; não depender apenas do arquivo legado.
 
 ## Próximas etapas
 
-1. Primeiro acesso real pelo dono, troca da senha e guarda dos códigos de recuperação.
-2. Instalar no iPhone pelo Safari: Compartilhar → Adicionar à Tela de Início.
-3. Ensaiar backup/restauração PostgreSQL em banco isolado e registrar evidência; o README contém o procedimento, ainda não executado.
+1. Concluir autenticação Railway; criar projeto, PostgreSQL e serviço do app.
+2. Configurar referência `DATABASE_URL`, senha inicial forte, ambiente de produção, domínio HTTPS e `PUBLIC_URL`; manter `SEED_DEMO=false`.
+3. Construir/publicar a imagem e verificar `SUCCESS`, logs, healthcheck, login e PWA no domínio final.
+4. Primeiro acesso real pelo dono, troca da senha e guarda dos códigos de recuperação.
+5. Ensaiar backup/restauração PostgreSQL em banco isolado e registrar evidência; o README contém o procedimento, ainda não executado.
 
 Continuam pendentes: piloto em iPhone/Android reais; A11 queda de rede durante descanso; A15 VoiceOver, texto ampliado, teclado e monocromático; A16 rede lenta; verificação completa de A17 no navegador compartilhado; revisão dos textos com profissional responsável. Push permanece fora da implementação atual e exige decisão de escopo.
 
@@ -52,3 +49,17 @@ Continuam pendentes: piloto em iPhone/Android reais; A11 queda de rede durante d
 Aplicadas Manrope local (licença OFL incluída), paleta mineral/papel/lima, árvore geométrica inspirada em Yggdrasil, novos estilos de componentes, navegação responsiva, ícones e splash screens coerentes. Referência: https://alndigital.com.br/ e seus styles.css/home.css.
 
 Validação: build TypeScript/Vite/PWA aprovado; teste frontend aprovado; inspeção visual de Hoje e Perfil em Chrome desktop e viewport 393×852. Ajustado contraste de texto sobre lima. Não foi feito teste em Safari/iPhone físico nem revisão visual de todas as telas. Integração Zepp continua pendente conforme INTEGRACAO-RELOGIO.md.
+
+## Publicação catálogo com semáforo — 16/12/2026
+
+- Entregas 0 a 4 dos arquivos 01–04: catálogo de 77 exercícios com cor, fontes e substitutos; treinos prontos (6d, 5d, casa); programa de 4 semanas com tetos; feriados; regras da ficha (conferir, publicar com avisos, desfazer); modo do dia; versão curta; "Hoje não vou à academia"; "Entendi o limite"; troca "Só hoje/Sempre".
+- Esquema versionado com Alembic (revisão `0002`, só aditiva). Testado em SQLite e Postgres a partir do esquema anterior com dados.
+- Backup antes do deploy: exportação CSV de 36 tabelas (162 linhas) em `artifacts/backups/` (fora do Git). Restauração ensaiada em Postgres local, sem divergência de contagem, e migrada com sucesso. O `pg_dump` local era 16 e o servidor é 18, por isso o formato CSV.
+- Deployment `57d3b048` SUCCESS; health, /entrar, manifest e sw 200. A porta TCP temporária do Postgres foi removida após o backup.
+- `.railwayignore` impede o envio de `.md`, backups e bancos locais.
+
+## Revisão v1.1 (docs 00–08) — 16/12/2026
+
+- Verificado o código da outra sessão (orientação com escopo, ajuste de execução, "Orientação pendente", reparo dos sete dias, migração `0003`). Ajustes: substituto de item vermelho volta a entrar na cópia do treino pronto (iniciáveis primeiro, pendentes continuam pendentes); aviso de bloco de coluna só em dia com força; "Iniciar itens disponíveis"; registro do ajuste também dentro do treino.
+- Testes: 54 passando, incluindo A21–A27 (`backend/tests/test_v11_agenda.py`). Migração `0003` testada em Postgres com os dados do backup anterior, duas execuções.
+- Publicado: deployment `a0dfd3f1` SUCCESS, banco migrado para `0003` na inicialização; health, /entrar, manifest e sw 200. Por decisão do dono, sem backup novo: a garantia é o backup CSV da mesma tarde (`artifacts/backups/`), já ensaiado.

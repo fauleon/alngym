@@ -1,6 +1,6 @@
 # Aplicativo de treino com foco em coluna
 
-Especificação de produto e implementação · versão 1.0 · português do Brasil
+Especificação de produto e implementação · versão 1.1 · português do Brasil
 
 Ao abrir o aplicativo na academia, a pessoa deve conseguir responder em segundos: “O que treino hoje? Qual é a máquina? O que está liberado para mim? Como ajusto o banco? Quantas séries faço?”. O primeiro toque depois do login abre o dia atual. Um segundo toque em um exercício abre a demonstração.
 
@@ -23,5 +23,9 @@ Ao abrir o aplicativo na academia, a pessoa deve conseguir responder em segundos
 - **Primeira entrega de valor:** login real → plano individual → agenda de sete dias → foto e execução de cada aparelho → registro da sessão → resposta no dia seguinte → revisão do plano.
 - **Especialidade:** contexto de coluna cervical, torácica e lombar; restrições concomitantes, como as do joelho, entram na mesma decisão. A cor pertence à pessoa, à variante e ao momento da consulta.
 - **Uso pessoal e com equipe:** registrar a origem da orientação trazida pelo aluno e distinguir de uma revisão assinada pelo profissional vinculado. A decisão clínica e a autorização profissional cabem a pessoas habilitadas dentro de suas atribuições.
-- **Ambientes:** usar dados fictícios em demonstrações, testes, capturas e material comercial. A agenda do documento 03 reproduz o calendário e as doses propostas no guia de referência para orientar design e QA. Iniciar contas novas sem importar esse caso pessoal.
+- **Ambientes:** usar dados fictícios em demonstrações, testes, capturas e material comercial. A agenda do documento 03 inclui a agenda do guia e uma opção de redistribuir seus blocos semanais para orientar design e QA. Iniciar contas novas sem importar esse caso pessoal.
 - **Fora da primeira entrega:** prescrição por IA, análise postural automática por câmera, ranking por carga e pagamentos. O produto já deve funcionar integralmente com planos editados e publicados por humanos.
+
+## Correção funcional da agenda
+
+Gerar sete ocorrências em qualquer semana, inclusive nas contas que já existem. Uma cautela em um aparelho não fecha o dia. Na ficha pessoal, a autorização relatada pode abranger uma categoria de movimentos e suas condições. O aluno consegue registrar essa orientação no próprio fluxo, com origem explícita. Regras de decisão e de migração estão nos documentos 02, 03 e 06.

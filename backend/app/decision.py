@@ -17,7 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .catalog import REGION_LABELS
-from .models import CheckIn, Clearance, ExerciseVariant, GymEquipment, PlanItem, Restriction, Review, SafetyHold
+from .models import CheckIn, Clearance, ExerciseVariant, ExecutionAdjustment, GymEquipment, PlanItem, Restriction, Review, SafetyHold
 from .security import SPECIALTY_LABEL, Access
 
 URGENT_INSTRUCTION = "Pare o treino e procure um pronto-socorro agora."
@@ -52,6 +52,13 @@ class Decision:
     restriction_id: str | None = None
     clearance_id: str | None = None
     review_id: str | None = None
+    # Catálogo com semáforo (arquivo 02)
+    color_source: str | None = None  # catalogo|profissional|diagnostico|aparelho|restricao|modo_do_dia
+    limit: str | None = None
+    sources: list | None = None
+    swaps: list | None = None
+    requires_ack: bool = False
+    day_mode: str | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -184,6 +191,25 @@ class PatientContext:
                     region_status[region] = status
         self.region_status = region_status
         self.symptomatic = {r for r, s in region_status.items() if s in ("pior", "novo")}
+        self.region_pain: dict[str, int] = {}
+        self.leg_symptoms: str | None = None
+        for ck in db.scalars(
+            select(CheckIn)
+            .where(
+                CheckIn.patient_id == pid,
+                CheckIn.local_date == today,
+                CheckIn.moment.in_(("pre_session", "during_session", "anytime")),
+            )
+            .order_by(CheckIn.created_at.asc())
+        ).all():
+            for region, info in (ck.regions or {}).items():
+                pain = (info or {}).get("pain")
+                if pain is not None:
+                    self.region_pain[region] = int(pain)
+            if ck.leg_symptoms:
+                self.leg_symptoms = ck.leg_symptoms
+        self.profile: dict = dict(self.patient.clinical_profile or {})
+        self._isometric_since: date | None | bool = False
 
         self.equipment: dict[str, str] = {}
         if self.patient.current_gym_id:
@@ -200,20 +226,42 @@ class PatientContext:
                 CheckIn.patient_id == pid, CheckIn.local_date == today, CheckIn.moment == "pre_session"
             )
         ) is not None
+        self.day_mode = compute_day_mode(self)
+        self.adjusted = set(db.scalars(select(ExecutionAdjustment.clearance_id).where(
+            ExecutionAdjustment.patient_id == pid, ExecutionAdjustment.local_date == today,
+            ExecutionAdjustment.gym_key == (self.patient.current_gym_id or "home"),
+        )).all())
+
+    def isometric_started_on(self) -> date | None:
+        """Primeiro dia com série de extensora parada a 60° (regra D3)."""
+        if self._isometric_since is False:
+            from .models import SetLog
+
+            self._isometric_since = self.db.scalar(
+                select(SetLog.local_date)
+                .where(SetLog.patient_id == self.patient.id, SetLog.variant_id == "extensora_isometrica_60")
+                .order_by(SetLog.local_date.asc())
+                .limit(1)
+            )
+        return self._isometric_since  # type: ignore[return-value]
 
     def progression_blocked(self, session_ids: set[str]) -> bool:
         return any(rv.session_id in session_ids for rv in self.progression_reviews)
 
 
-def decide(ctx: PatientContext, variant: ExerciseVariant, item: PlanItem | None = None) -> Decision:
+def decide(ctx: PatientContext, variant: ExerciseVariant, item: PlanItem | None = None, plan_level: bool = False) -> Decision:
     # 1. Pausa por alerta
-    if ctx.hold is not None:
+    if ctx.hold is not None and not plan_level:
         return Decision(
             state="hold",
             reason_code="SAFETY_HOLD",
             label="Pausa por sintomas",
             detail=ctx.hold.instruction,
         )
+
+    # Modo do dia "parar" (dor 6 ou mais, sintoma novo na perna) bloqueia o treino inteiro.
+    if not plan_level and ctx.day_mode == "parar":
+        return stop_decision(ctx)
 
     # 2. Restrição pessoal vigente
     for r in ctx.restrictions:
@@ -230,6 +278,16 @@ def decide(ctx: PatientContext, variant: ExerciseVariant, item: PlanItem | None 
 
     # 3. Liberação individual
     c = ctx.clearances.get(variant.id)
+    if variant.base_color and not (c and c.status == "active" and c.source == "professional_review"
+                                  and c.valid_from <= ctx.today and (c.valid_until is None or c.valid_until >= ctx.today)):
+        from .decision_catalog import diagnosis_rule
+        rule = diagnosis_rule(ctx, variant)
+        if variant.base_color == "vermelho" or (rule and rule[0] == "red"):
+            return Decision(state="red", reason_code="RESTRICTED", label="Suspenso",
+                            detail=rule[2] if rule else variant.reason or "Variante fora do escopo atual.")
+        if rule:
+            return Decision(state="yellow", reason_code="CLINICAL_SCOPE_PENDING", label="Orientação pendente",
+                            detail=rule[2])
     if c is None:
         return Decision(
             state="yellow",
@@ -322,6 +380,14 @@ def decide(ctx: PatientContext, variant: ExerciseVariant, item: PlanItem | None 
         )
 
     limits = limits_text(c)
+    if c.precautions or variant.base_color == "amarelo":
+        adjusted = c.id in ctx.adjusted
+        return Decision(
+            state="yellow", reason_code="APPROVED_WITH_PRECAUTIONS" if adjusted else "PRECAUTION_CONFIRMATION_REQUIRED",
+            label="Executar com os cuidados indicados" if adjusted else "Registrar o ajuste antes de iniciar",
+            detail=c.conditions or "Confira os apoios, a regulagem e os limites orientados.",
+            can_start=adjusted, requires_ack=False, **common,
+        )
     return Decision(
         state="green",
         reason_code="APPROVED_WITH_LIMITS",
@@ -329,4 +395,47 @@ def decide(ctx: PatientContext, variant: ExerciseVariant, item: PlanItem | None 
         detail=("Liberado nas condições registradas" + (f": {limits}." if limits else ".")),
         can_start=True,
         **common,
+    )
+
+
+# ---------------------------------------------------------------- modo do dia (arquivo 01, seção 8)
+
+DAY_MODES = {
+    "normal": ("Normal", "Treino completo."),
+    "leve_pernas": ("Leve para pernas", "Joelho entre 4 e 5: saem os amarelos de perna. O resto segue."),
+    "leve": ("Leve", "Lombar entre 4 e 5: só os verdes, 2 séries, esforço até 5 e bicicleta leve de 20 min."),
+    "parar": ("Parar", "Sem treino hoje. Fale com o seu fisioterapeuta ou médico."),
+    "emergencia": ("Emergência", URGENT_INSTRUCTION),
+    "nao_avaliado": ("Não avaliado", "Responda o \"Como você está\". Até lá, só os verdes."),
+}
+
+
+def compute_day_mode(ctx: "PatientContext") -> str:
+    if ctx.hold is not None:
+        return "emergencia"
+    lombar = ctx.region_pain.get("lombar")
+    joelho = ctx.region_pain.get("joelho")
+    if ctx.leg_symptoms in ("novo", "pior"):
+        return "parar"
+    if (lombar is not None and lombar >= 6) or (joelho is not None and joelho >= 6):
+        return "parar"
+    if not ctx.checked_in_today:
+        return "nao_avaliado"
+    if lombar is not None and lombar >= 4:
+        return "leve"
+    if joelho is not None and joelho >= 4:
+        return "leve_pernas"
+    return "normal"
+
+
+def stop_decision(ctx: "PatientContext") -> Decision:
+    reason = "Sintoma novo ou pior na perna." if ctx.leg_symptoms in ("novo", "pior") else "Dor 6 ou mais hoje."
+    return Decision(
+        state="red",
+        reason_code="DAY_STOP",
+        label="Sem treino hoje",
+        detail=f"{reason} {DAY_MODES['parar'][1]}",
+        color_source="modo_do_dia",
+        day_mode="parar",
+        sources=["CT", "E21"] if ctx.leg_symptoms in ("novo", "pior") else ["CT"],
     )

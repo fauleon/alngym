@@ -1,4 +1,4 @@
-import { Suspense, useEffect, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, ClipboardList, HeartPulse, House, MapPin, ShieldCheck, Stethoscope, UserRound, WifiOff } from 'lucide-react'
@@ -9,7 +9,7 @@ import { flushQueue, useQueued } from '../lib/queue'
 import { useToast } from '../state/toast'
 import { haptic } from '../lib/device'
 import { Button, LoadingBlock } from './ui'
-import { Logo } from './Logo'
+import { BrandLogo, Logo } from './Logo'
 
 // ------------------------------------------------------------------ abas
 
@@ -57,7 +57,7 @@ export function AthleteShell() {
   ]
   return (
     <div className="app athlete-app">
-      <aside className="desktop-brand"><Logo size={40} /><strong>ALN<span>GYM</span></strong><small>SEU RITMO. SUA EVOLUÇÃO.</small></aside>
+      <aside className="desktop-brand"><BrandLogo /><small>SEU RITMO. SUA EVOLUÇÃO.</small></aside>
       <header className="desktop-header"><span>SEU ESPAÇO DE TREINO</span><NavLink to="/relatorio">Ver meu relatório ↗</NavLink></header>
       <Suspense fallback={<PageFallback />}>
         <Outlet />
@@ -149,24 +149,74 @@ export function RequireAuth() {
 
 export function UpdatePrompt() {
   const loc = useLocation()
+  const regRef = useRef<ServiceWorkerRegistration | null>(null)
+  const lastCheck = useRef(0)
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({
     onRegisteredSW(_url, reg) {
       if (!reg) return
-      // procura versão nova a cada hora com o app aberto
-      window.setInterval(() => void reg.update().catch(() => undefined), 3_600_000)
+      regRef.current = reg
+      // com o app aberto, procura versão nova a cada 10 minutos
+      window.setInterval(() => void reg.update().catch(() => undefined), 600_000)
     },
   })
-  // nunca interrompe um treino em andamento
-  if (!needRefresh || loc.pathname.startsWith('/treino/')) return null
+  const inWorkout = loc.pathname.startsWith('/treino/')
+
+  // No iPhone o PWA fica pausado em segundo plano e não recarrega ao voltar:
+  // procura versão nova sempre que o app volta para a tela (no máximo 1 vez por minuto).
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState !== 'visible' || !regRef.current) return
+      const now = Date.now()
+      if (now - lastCheck.current < 60_000) return
+      lastCheck.current = now
+      void regRef.current.update().catch(() => undefined)
+    }
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener('focus', check)
+    window.addEventListener('online', check)
+    return () => {
+      document.removeEventListener('visibilitychange', check)
+      window.removeEventListener('focus', check)
+      window.removeEventListener('online', check)
+    }
+  }, [])
+
+  // Versão nova pronta: aplica sozinha quando o app volta para a tela ou ao trocar de tela,
+  // nunca no meio de um treino (as séries ficam salvas no servidor de qualquer forma).
+  const [auto, setAuto] = useState(false)
+  useEffect(() => {
+    if (!needRefresh || inWorkout) return
+    const apply = () => {
+      if (document.visibilityState === 'visible') {
+        setAuto(true)
+        void updateServiceWorker(true)
+      }
+    }
+    document.addEventListener('visibilitychange', apply)
+    return () => document.removeEventListener('visibilitychange', apply)
+  }, [needRefresh, inWorkout, updateServiceWorker])
+  const firstPath = useRef(loc.pathname)
+  useEffect(() => {
+    if (needRefresh && !inWorkout && loc.pathname !== firstPath.current) {
+      setAuto(true)
+      void updateServiceWorker(true)
+    }
+    firstPath.current = loc.pathname
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loc.pathname])
+
+  if (!needRefresh || inWorkout) return null
   return (
     <div className="update-bar" role="status">
-      <span>Nova versão do app disponível.</span>
-      <button type="button" onClick={() => setNeedRefresh(false)}>
-        Depois
-      </button>
+      <span>{auto ? 'Atualizando o app…' : 'Nova versão do app disponível.'}</span>
+      {!auto && (
+        <button type="button" onClick={() => setNeedRefresh(false)}>
+          Depois
+        </button>
+      )}
       <button type="button" className="strong" onClick={() => void updateServiceWorker(true)}>
         Atualizar
       </button>

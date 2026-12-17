@@ -1,3 +1,4 @@
+import { GuidanceForm } from '../../components/Guidance'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Ban, CircleCheck, OctagonAlert, Plus, TriangleAlert } from 'lucide-react'
@@ -73,6 +74,7 @@ export default function Clinical() {
     <>
       <AppBar title="Liberações e restrições" subtitle={base ? a?.patient.display_name : undefined} back={base || '/perfil'} />
       <Page>
+        {canConfirm && <GuidanceForm />}
         {(clearances.isPending || access.isPending) && <LoadingBlock rows={4} />}
         {clearances.isError && <ErrorBlock error={clearances.error} retry={() => void clearances.refetch()} />}
 

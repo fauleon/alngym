@@ -10,6 +10,9 @@ export function clearPrivateData() {
       if (key === 'alngym.rest' || key.startsWith('alngym.sw.')) localStorage.removeItem(key)
     }
     sessionStorage.removeItem('alngym.rest.min')
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith('alngym.draft.')) sessionStorage.removeItem(key)
+    }
   } catch {
     // Navegador pode bloquear armazenamento.
   }

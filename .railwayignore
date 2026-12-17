@@ -1,0 +1,19 @@
+# Nunca enviar ao Railway: dados de saúde, backups, bancos locais, segredos
+*.md
+*.txt
+!backend/requirements.txt
+*.docx
+artifacts/
+*.db
+*.db-wal
+*.db-shm
+*.dump
+*.backup
+.env
+.env.*
+node_modules/
+frontend/dist/
+backend/.venv/
+**/__pycache__/
+.pytest_cache/
+.playwright-cli/

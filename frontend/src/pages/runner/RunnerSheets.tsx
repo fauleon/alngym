@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { errorMessage, post } from '../../api/client'
 import { useLibrary, useVariant } from '../../api/hooks'
 import type { Session, SessionItem } from '../../api/types'
-import { Button, Chip, Empty, LoadingBlock, Sheet, TextArea } from '../../components/ui'
+import { Button, Chip, Empty, LoadingBlock, Segmented, Sheet, TextArea } from '../../components/ui'
 import { ExerciseFigure } from '../../components/Figure'
 import { StatusBadge } from '../../components/status'
 import { isOpenItem } from '../../components/training'
@@ -116,6 +116,7 @@ export function ReplaceSheet({ open, onClose, session, item, onDone }: { open: b
   const toast = useToast()
   const q = useVariant(open && item ? item.variant.id : undefined)
   const [busy, setBusy] = useState<string | null>(null)
+  const [scope, setScope] = useState<'today' | 'always'>('today')
   if (!item) return null
   const alts = (q.data?.alternatives ?? []).filter((a) => a.decision.can_start)
   const others = (q.data?.alternatives ?? []).filter((a) => !a.decision.can_start)
@@ -123,7 +124,7 @@ export function ReplaceSheet({ open, onClose, session, item, onDone }: { open: b
   const pick = async (vid: string) => {
     setBusy(vid)
     try {
-      const s = await post<Session>(`/p/${pid}/sessions/${session.id}/items`, { variant_id: vid, replaces_item_id: item.id, reason: `Substituiu ${item.variant.name}` })
+      const s = await post<Session>(`/p/${pid}/sessions/${session.id}/items`, { variant_id: vid, replaces_item_id: item.id, reason: `Substituiu ${item.variant.name}`, scope: item.plan_item_id ? scope : 'today' })
       haptic('success')
       onDone(s, vid)
       onClose()
@@ -137,6 +138,18 @@ export function ReplaceSheet({ open, onClose, session, item, onDone }: { open: b
   return (
     <Sheet open={open} onClose={onClose} title="Trocar exercício">
       <p className="muted">Alternativas de {item.variant.name}. Só as liberadas para você podem entrar no treino.</p>
+      {item.plan_item_id && (
+        <Segmented
+          label="Vale para"
+          value={scope}
+          onChange={setScope}
+          options={[
+            { value: 'today', label: 'Só hoje' },
+            { value: 'always', label: 'Sempre' },
+          ]}
+        />
+      )}
+      {scope === 'always' && <p className="faint small">A ficha ganha uma versão nova com a troca. Dá para desfazer no editor.</p>}
       {q.isPending ? (
         <LoadingBlock rows={2} />
       ) : alts.length === 0 ? (

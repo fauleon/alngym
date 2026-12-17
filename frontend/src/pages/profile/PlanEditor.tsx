@@ -1,5 +1,6 @@
+import { ScheduleEditor } from './ScheduleEditor'
 import { useEffect, useMemo, useState } from 'react'
-import { ArrowDown, ArrowUp, History, Pencil, Plus, Search, Trash, Upload } from 'lucide-react'
+import { ArrowDown, ArrowUp, ClipboardCheck, History, Pencil, Plus, Search, Star, Trash, Upload } from 'lucide-react'
 import { del, patch, post, put, useAccess, useDraftDiff, useLibrary, usePatientMutation, usePlan, usePlanVersion, useWeek } from '../../api/hooks'
 import { ApiError, errorMessage } from '../../api/client'
 import type { PlanDay, PlanItem, PlanVersion } from '../../api/types'
@@ -8,6 +9,8 @@ import { STATE_META, StateDot } from '../../components/status'
 import { fmtDate, pluralWord, todayIn, WEEKDAYS_SHORT, WEEKDAYS_TITLE } from '../../lib/format'
 import { haptic } from '../../lib/device'
 import { useBase } from '../../state/patient'
+import { CheckSheet, ProfileButton, ProfileSheet, TemplatesSection, UndoButton, WarningsConfirm } from './PlanExtras'
+import type { RuleIssue } from '../../api/types'
 import { useToast } from '../../state/toast'
 
 function dayOf(v: PlanVersion | null | undefined, wd: number): PlanDay {
@@ -23,7 +26,7 @@ export default function PlanEditor() {
   const draft = o?.draft ?? null
   const shown = draft ?? o?.current ?? null
   const [wd, setWd] = useState(() => (new Date().getDay() + 6) % 7)
-  const [sheet, setSheet] = useState<null | { kind: 'add' } | { kind: 'dose'; item: PlanItem } | { kind: 'publish' } | { kind: 'discard' } | { kind: 'version'; n: number } | { kind: 'remove'; item: PlanItem }>(null)
+  const [sheet, setSheet] = useState<null | { kind: 'add' } | { kind: 'dose'; item: PlanItem } | { kind: 'publish' } | { kind: 'discard' } | { kind: 'version'; n: number } | { kind: 'remove'; item: PlanItem } | { kind: 'check' } | { kind: 'profile' }>(null)
   const fail = (e: unknown) => toast(errorMessage(e), 'error')
 
   useEffect(() => {
@@ -57,6 +60,9 @@ export default function PlanEditor() {
                   <strong>Rascunho da versão {draft.number}</strong>
                   <span className="small">Baseado na versão {draft.base_number ?? '—'}. O treino continua seguindo a versão em vigor até você publicar.</span>
                   <div className="row-wrap">
+                    <Button size="sm" variant="secondary" icon={<ClipboardCheck size={16} aria-hidden />} onClick={() => setSheet({ kind: 'check' })}>
+                      Conferir
+                    </Button>
                     <Button size="sm" icon={<Upload size={16} aria-hidden />} onClick={() => setSheet({ kind: 'publish' })}>
                       Revisar e publicar
                     </Button>
@@ -76,10 +82,14 @@ export default function PlanEditor() {
                       Versão {u.number} começa em {fmtDate(u.effective_from)} ({u.author_name})
                     </span>
                   ))}
+                  {shown?.program && <span className="small">Programa de 4 semanas desde {fmtDate(shown.program.start)}{shown.needs_review ? ' · marcado para o profissional revisar' : ''}</span>}
                   {o.can_edit ? (
-                    <Button size="sm" icon={<Pencil size={16} aria-hidden />} loading={open.isPending} onClick={() => open.mutate(undefined, { onError: fail })}>
-                      Editar ficha
-                    </Button>
+                    <div className="row-wrap">
+                      <Button size="sm" icon={<Pencil size={16} aria-hidden />} loading={open.isPending} onClick={() => open.mutate(undefined, { onError: fail })}>
+                        Editar ficha
+                      </Button>
+                      <UndoButton latest={o.latest_number ?? 0} />
+                    </div>
                   ) : (
                     <span className="small faint">{access.data?.is_self ? 'Sua ficha é editada pela equipe que acompanha você.' : 'Seu acesso permite ver a ficha, sem editar.'}</span>
                   )}
@@ -87,6 +97,7 @@ export default function PlanEditor() {
               )}
             </div>
 
+            {draft && <ScheduleEditor draft={draft} />}
             <div className="day-tabs" role="tablist" aria-label="Dia da semana">
               {WEEKDAYS_SHORT.map((label, i) => {
                 const d = dayOf(shown, i)
@@ -126,8 +137,10 @@ export default function PlanEditor() {
                     <span className="plan-item-n">{i + 1}</span>
                     <div className="plan-item-body">
                       <strong>
-                        {it.variant.name} {it.optional && <Pill>opcional</Pill>}
+                        {it.dose.essential && <Star size={13} aria-label="essencial" className="ico-star" />} {it.variant.name} {it.optional && <Pill>opcional</Pill>}
+                        {it.variant.base_color === 'amarelo' && <Pill tone="yellow">precaução</Pill>}
                       </strong>
+                      {it.variant.limit && it.variant.base_color === 'amarelo' && <span className="small faint">{it.variant.limit}</span>}
                       <span className="small">
                         {it.dose.text}
                         {it.dose.rest_text ? ` · descanso ${it.dose.rest_text}` : ''}
@@ -164,6 +177,13 @@ export default function PlanEditor() {
 
             <p className="small faint">Restrições e pausas valem sobre qualquer ficha: um exercício suspenso continua fora do treino mesmo se estiver aqui.</p>
 
+            {o.can_edit && (
+              <>
+                <TemplatesSection hasDraft={!!draft} onProfile={() => setSheet({ kind: 'profile' })} />
+                <ProfileButton onClick={() => setSheet({ kind: 'profile' })} />
+              </>
+            )}
+
             {o.versions.length > 0 && (
               <Section title="Versões publicadas">
                 <div className="list">
@@ -190,6 +210,8 @@ export default function PlanEditor() {
         )}
       </Page>
 
+      <CheckSheet open={sheet?.kind === 'check'} onClose={() => setSheet(null)} />
+      <ProfileSheet open={sheet?.kind === 'profile'} onClose={() => setSheet(null)} />
       <AddItemSheet open={sheet?.kind === 'add'} onClose={() => setSheet(null)} weekday={wd} existing={day.items.map((i) => i.variant.id)} />
       <DoseSheet item={sheet?.kind === 'dose' ? sheet.item : null} onClose={() => setSheet(null)} />
       <PublishSheet open={sheet?.kind === 'publish'} onClose={() => setSheet(null)} timezone={access.data?.patient.timezone} onDiscard={() => setSheet({ kind: 'discard' })} />
@@ -269,7 +291,7 @@ function AddItemSheet({ open, onClose, weekday, existing }: { open: boolean; onC
       ) : (
         <div className="list">
           {list.map((v) => (
-            <button key={v.id} type="button" className="row" disabled={existing.includes(v.id) || add.isPending} onClick={() => add.mutate(v.id, { onError: (e) => toast(errorMessage(e), 'error') })}>
+            <button key={v.id} type="button" className="row" disabled={existing.includes(v.id) || add.isPending} onClick={() => add.mutate(v.id, { onError: (e) => toast(redMessage(e), 'error') })}>
               <span className="row-icon">
                 <StateDot state={v.decision.state} title={v.decision.label} />
               </span>
@@ -284,9 +306,17 @@ function AddItemSheet({ open, onClose, weekday, existing }: { open: boolean; onC
           ))}
         </div>
       )}
-      <p className="small faint">Exercícios em amarelo ou vermelho entram na ficha, mas o treino só libera quando a cor permitir.</p>
+      <p className="small faint">Vermelho não entra na ficha. Amarelo entra com o limite à vista e pede “Entendi o limite” antes de começar.</p>
     </Sheet>
   )
+}
+
+function redMessage(e: unknown): string {
+  if (e instanceof ApiError && Array.isArray(e.data.substitutos) && e.data.substitutos.length) {
+    const names = (e.data.substitutos as { name: string }[]).slice(0, 3).map((x) => x.name)
+    return `${e.message} ${names.join(', ')}.`
+  }
+  return errorMessage(e)
 }
 
 const num = (s: string) => {
@@ -427,19 +457,33 @@ function PublishSheet({ open, onClose, timezone, onDiscard }: { open: boolean; o
   const [from, setFrom] = useState(today)
   const [note, setNote] = useState('')
   const [conflict, setConflict] = useState<string | null>(null)
+  const [warn, setWarn] = useState<RuleIssue[] | null>(null)
+  const [errs, setErrs] = useState<RuleIssue[] | null>(null)
   useEffect(() => {
     if (!open) return
     setFrom(today)
     setNote('')
     setConflict(null)
+    setWarn(null)
+    setErrs(null)
   }, [open, today])
-  const publish = usePatientMutation((b, _: void) => post<PlanVersion>(`${b}/plan/draft/publish`, { effective_from: from, note: note.trim() || null }), {
+  const publish = usePatientMutation((b, confirm: boolean) => post<PlanVersion>(`${b}/plan/draft/publish`, { effective_from: from, note: note.trim() || null, confirm_warnings: confirm }), {
     onSuccess: (v) => {
       haptic('success')
+      setWarn(null)
       toast(`Versão ${v.number} publicada. Vale a partir de ${fmtDate(v.effective_from)}.`, 'success')
       onClose()
     },
   })
+  const onPublishError = (e: unknown) => {
+    if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') return setConflict(e.message)
+    if (e instanceof ApiError && e.code === 'CONFIRMAR_AVISOS') return setWarn((e.data.avisos as RuleIssue[]) ?? [])
+    if (e instanceof ApiError && Array.isArray(e.data.erros)) {
+      setErrs(e.data.erros as RuleIssue[])
+      return toast(e.message, 'error')
+    }
+    toast(errorMessage(e), 'error')
+  }
   const d = diff.data
   return (
     <Sheet
@@ -459,12 +503,7 @@ function PublishSheet({ open, onClose, timezone, onDiscard }: { open: boolean; o
             loading={publish.isPending}
             disabled={!from || !d || d.changes.length === 0}
             onClick={() =>
-              publish.mutate(undefined, {
-                onError: (e) => {
-                  if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') setConflict(e.message)
-                  else toast(errorMessage(e), 'error')
-                },
-              })
+              publish.mutate(false, { onError: onPublishError })
             }
           >
             Publicar
@@ -481,6 +520,19 @@ function PublishSheet({ open, onClose, timezone, onDiscard }: { open: boolean; o
           {(conflict || d.conflict) && (
             <div className="state-panel s-yellow" role="alert">
               <p>{conflict ?? `O plano mudou enquanto você editava (versão ${d.latest_number} publicada).`} Descarte este rascunho e edite a partir da versão nova.</p>
+            </div>
+          )}
+          {errs && errs.length > 0 && (
+            <div className="state-panel s-red" role="alert">
+              <p>Corrija antes de publicar:</p>
+              <ul className="issue-list">
+                {errs.map((x, i) => (
+                  <li key={i}>
+                    {x.dia !== undefined && x.dia !== null && <strong>{WEEKDAYS_TITLE[x.dia]} · </strong>}
+                    {x.mensagem}
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
           <h3 className="mini-title">O que muda</h3>
@@ -502,6 +554,7 @@ function PublishSheet({ open, onClose, timezone, onDiscard }: { open: boolean; o
           <p className="small faint">Versões publicadas não mudam depois: cada treino continua ligado à versão que usou.</p>
         </div>
       )}
+      <WarningsConfirm issues={warn} onCancel={() => setWarn(null)} loading={publish.isPending} onConfirm={() => publish.mutate(true, { onError: onPublishError })} />
     </Sheet>
   )
 }

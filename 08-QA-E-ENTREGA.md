@@ -40,3 +40,15 @@ Criar três contas fictícias de aluno, dois profissionais com vínculos diferen
 | 5. Piloto | QA + SRE + produto | Testes em iPhone/Android, restauração de backup ensaiada, fontes e licenças revisadas, responsáveis por incidentes definidos |
 
 **Critério de lançamento:** demonstrar os cenários acima com dados sintéticos, revisar a redação clínica com o responsável e confirmar que nenhuma falha crítica de acesso, atribuição de cor ou pausa permanece aberta. O relatório final identifica versão testada, dispositivos reais, evidência e pendências aceitas.
+
+## Regressões obrigatórias da semana distribuída
+
+| ID | Cenário | Esperado |
+|---|---|---|
+| A21 | Bicicleta diária e força em apenas duas datas | Sete cartões com bicicleta; todos iniciáveis se não houver pausa ou restrição aplicável |
+| A22 | Dia com um verde, um amarelo pendente e um vermelho | Inicia o verde. Mantém os outros dois identificados e indisponíveis individualmente |
+| A23 | Único item amarelo por cuidado de execução já autorizado | Após registrar o ajuste, inicia com as condições visíveis; cor continua amarela |
+| A24 | Orientação relatada cobre categoria com limites no modo pessoal | Variante dentro do escopo é praticável. Variante pesada, fora do escopo ou proibida continua impedida |
+| A25 | Orientação menciona apenas “alguns exercícios”, sem identificá-los | Não liberar força em massa; bicicleta previamente liberada continua disponível |
+| A26 | Plano legado e migração repetida duas vezes | Sem cartões duplicados, sem reescrita do passado, sem reativar suspensão |
+| A27 | Distribuir blocos de força pelos dias autorizados | Mesmas séries semanais; não duplicar o aquecimento e não inferir frequência de força pela bicicleta diária |

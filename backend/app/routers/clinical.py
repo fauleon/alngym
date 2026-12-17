@@ -14,7 +14,7 @@ from ..clock import local_today, utcnow
 from ..db import get_db
 from ..decision import clearance_source_label, restriction_source_label
 from ..errors import api_error, not_found
-from ..models import Clearance, Restriction, Review
+from ..models import Clearance, ExecutionAdjustment, Restriction, Review
 from ..plans import effective_version, get_plan, to_float, version_items
 from ..security import Access, audit, get_access
 from ..views import variant_brief, variants_map
@@ -29,6 +29,10 @@ def clearance_dict(c: Clearance, variants: dict, today: date) -> dict:
         "variant": variant_brief(v) if v else {"id": c.variant_id, "name": c.variant_id},
         "status": c.status,
         "conditions": c.conditions,
+        "scope": c.scope,
+        "precautions": c.precautions,
+        "frequency_per_week": c.frequency_per_week,
+        "daily": c.daily,
         "max_sets": c.max_sets,
         "max_reps": c.max_reps,
         "max_load_kg": to_float(c.max_load_kg),
@@ -98,6 +102,9 @@ class ClearanceIn(BaseModel):
     author_specialty: str | None = Field(None, max_length=40)
     appointment_id: str | None = None
     attest: bool = False
+    precautions: bool = False
+    frequency_per_week: int | None = Field(None, ge=1, le=7)
+    daily: bool = False
 
 
 def _supersede(db: Session, patient_id: str, variant_id: str) -> None:
@@ -132,6 +139,10 @@ def _make_clearance(access: Access, variant_id: str, data: dict, today: date) ->
         variant_id=variant_id,
         status="active",
         conditions=data["conditions"].strip(),
+        scope=data.get("scope"),
+        precautions=data.get("precautions", False),
+        frequency_per_week=data.get("frequency_per_week"),
+        daily=data.get("daily", False),
         max_sets=data.get("max_sets"),
         max_reps=data.get("max_reps"),
         max_load_kg=data.get("max_load_kg"),
@@ -353,3 +364,82 @@ def activity_options(access: Access = Depends(get_access), db: Session = Depends
     variants = variants_map(db, access.patient.id)
     acts = sorted({a for v in variants.values() for a in (v.activities or [])} | set(ACTIVITY_LABELS))
     return [{"id": a, "label": ACTIVITY_LABELS.get(a, a.replace("-", " ").capitalize())} for a in acts]
+
+class GuidanceIn(BaseModel):
+    group: str = Field(min_length=2, max_length=60)
+    variant_ids: list[str] = Field(min_length=1, max_length=100)
+    exceptions: str = Field(default="", max_length=500)
+    conditions: str = Field(min_length=3, max_length=500)
+    author_name: str = Field(min_length=2, max_length=120)
+    valid_until: date | None = None
+    max_sets: int | None = Field(None, ge=1, le=20)
+    max_reps: int | None = Field(None, ge=1, le=200)
+    max_load_kg: Decimal | None = Field(None, ge=0, le=1000)
+    max_duration_min: int | None = Field(None, ge=1, le=600)
+    frequency_per_week: int | None = Field(None, ge=1, le=7)
+    daily: bool = False
+    precautions: bool = True
+    attest: bool = False
+
+
+@router.post("/guidance")
+def record_guidance(body: GuidanceIn, access: Access = Depends(get_access), db: Session = Depends(get_db)):
+    """Expand only explicitly identified variants, never infer from a category label."""
+    _check_clearance_permission(access, body.attest)
+    variants = variants_map(db, access.patient.id)
+    selected = sorted(set(body.variant_ids))
+    if any(vid not in variants for vid in selected):
+        raise not_found("Exercício não encontrado.")
+    if body.daily and any(variants[vid].category != "cardio" for vid in selected):
+        raise api_error(422, "SEPARATE_FREQUENCY", "Registre a frequência de força separadamente da bicicleta diária.")
+    today = local_today(access.patient.timezone)
+    data = body.model_dump()
+    data["scope"] = {"group": body.group, "variants": selected, "exceptions": body.exceptions}
+    data["conditions"] = body.conditions + (f" Exceções: {body.exceptions}" if body.exceptions else "")
+    rows = []
+    for vid in selected:
+        _supersede(db, access.patient.id, vid)
+        c = _make_clearance(access, vid, data, today)
+        db.add(c)
+        rows.append(c)
+        _resolve_requests(db, access, vid)
+    db.flush()
+    audit(db, access.actor, "guidance_recorded", patient_id=access.patient.id,
+          ref_type="clearance", ref_id=rows[0].id, variants=selected, source=rows[0].source)
+    db.commit()
+    return [clearance_dict(c, variants, today) for c in rows]
+
+
+class AdjustmentIn(BaseModel):
+    clearance_id: str
+    details: str = Field(min_length=5, max_length=500)
+
+
+@router.post("/execution-adjustments")
+def record_adjustment(body: AdjustmentIn, access: Access = Depends(get_access), db: Session = Depends(get_db)):
+    from ..decision import PatientContext, decide
+    access.need_self()
+    today = local_today(access.patient.timezone)
+    c = db.get(Clearance, body.clearance_id)
+    if c is None or c.patient_id != access.patient.id:
+        raise not_found()
+    ctx = PatientContext(db, access, today)
+    v = variants_map(db, access.patient.id).get(c.variant_id)
+    if v is None or ctx.clearances.get(c.variant_id) is None or ctx.clearances[c.variant_id].id != c.id:
+        raise api_error(409, "GUIDANCE_CHANGED", "A orientação mudou. Atualize a ficha.")
+    decision = decide(ctx, v)
+    if decision.reason_code not in ("PRECAUTION_CONFIRMATION_REQUIRED", "APPROVED_WITH_PRECAUTIONS"):
+        raise api_error(409, "ADJUSTMENT_NOT_APPLICABLE", decision.detail, decision=decision.as_dict())
+    key = access.patient.current_gym_id or "home"
+    row = db.scalar(select(ExecutionAdjustment).where(
+        ExecutionAdjustment.patient_id == access.patient.id, ExecutionAdjustment.clearance_id == c.id,
+        ExecutionAdjustment.local_date == today, ExecutionAdjustment.gym_key == key,
+    ))
+    if row is None:
+        row = ExecutionAdjustment(patient_id=access.patient.id, clearance_id=c.id, local_date=today,
+                                  gym_key=key, details=body.details.strip())
+        db.add(row)
+        audit(db, access.actor, "execution_adjustment_recorded", patient_id=access.patient.id,
+              ref_type="clearance", ref_id=c.id)
+    db.commit()
+    return {"decision": decide(PatientContext(db, access, today), v).as_dict()}

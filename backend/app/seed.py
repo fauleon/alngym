@@ -32,6 +32,7 @@ from .models import (
     User,
 )
 from .plans import ensure_plan
+from .semaforo import sync_semaforo
 from .security import SPECIALTY_SCOPES, hash_password
 
 VARIANT_FIELDS = {
@@ -205,6 +206,7 @@ def seed_owner(db: Session) -> User | None:
 
 def run_seed(db: Session) -> None:
     sync_catalog(db)
+    sync_semaforo(db)
     sync_foods(db)
     seed_owner(db)
     if settings.seed_demo:

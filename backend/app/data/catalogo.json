@@ -1,0 +1,1374 @@
+{
+ "versao_catalogo": "2026-12-16",
+ "exercicios": [
+  {
+   "id": "supino_maquina",
+   "nome": "Supino na máquina sentado",
+   "grupo": "peito",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Costas apoiadas e nenhum peso descendo pela coluna.",
+   "limite": "Lombar e glúteo encostados. Soltar o ar ao empurrar.",
+   "troca": [
+    "supino_inclinado_maquina",
+    "flexao_inclinada"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "supino_inclinado_maquina",
+   "nome": "Supino inclinado na máquina",
+   "grupo": "peito",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Mesmo apoio do supino sentado.",
+   "limite": "Não arquear para empurrar mais.",
+   "troca": [
+    "supino_maquina",
+    "crucifixo_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "crucifixo_maquina",
+   "nome": "Crucifixo na máquina (peck deck)",
+   "grupo": "peito",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Isola o peito com as costas apoiadas.",
+   "limite": "Abrir até a linha do ombro, sem forçar.",
+   "troca": [
+    "supino_inclinado_maquina",
+    "supino_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "flexao_inclinada",
+   "nome": "Flexão com as mãos na parede ou bancada",
+   "grupo": "peito",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Carga baixa, dá para fazer em casa.",
+   "limite": "Corpo reto da cabeça ao calcanhar. Quanto mais alto o apoio, mais leve.",
+   "troca": [
+    "supino_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "supino_halteres",
+   "nome": "Supino com halteres",
+   "grupo": "peito",
+   "cor": "amarelo",
+   "equipamento": "halter",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "O risco maior é pegar e devolver o halter.",
+   "limite": "Alguém entrega e recebe. Nunca puxar do chão.",
+   "troca": [
+    "supino_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "supino_barra",
+   "nome": "Supino reto com barra",
+   "grupo": "peito",
+   "cor": "amarelo",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "É fácil arquear a lombar para empurrar mais.",
+   "limite": "Sem arco, esforço até 6, com ajudante.",
+   "troca": [
+    "supino_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "crossover_em_pe",
+   "nome": "Crossover em pé na polia",
+   "grupo": "peito",
+   "cor": "amarelo",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Em pé, o tronco precisa segurar o puxão do cabo.",
+   "limite": "Carga leve, um pé à frente, tronco parado.",
+   "troca": [
+    "crucifixo_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "puxada_frontal",
+   "nome": "Puxada na frente na polia alta",
+   "grupo": "costas",
+   "cor": "verde",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Sentado, com a coxa presa e sem peso em cima da coluna.",
+   "limite": "Puxar até o alto do peito sem jogar o tronco para trás.",
+   "troca": [
+    "remada_peito_apoiado"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "remada_peito_apoiado",
+   "nome": "Remada com o peito apoiado",
+   "grupo": "costas",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "O apoio no peito segura o tronco no lugar da lombar.",
+   "limite": "Peito colado no apoio do começo ao fim.",
+   "troca": [
+    "puxada_frontal"
+   ],
+   "fontes": [
+    "E05",
+    "CT"
+   ]
+  },
+  {
+   "id": "crucifixo_inverso_maquina",
+   "nome": "Crucifixo inverso na máquina",
+   "grupo": "costas",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Trabalha o meio das costas e a parte de trás do ombro com o peito apoiado.",
+   "limite": "Carga leve, sem tranco.",
+   "troca": [
+    "face_pull"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "remada_baixa",
+   "nome": "Remada baixa sentado no cabo",
+   "grupo": "costas",
+   "cor": "amarelo",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 2,
+   "motivo": "Sem apoio no peito, é fácil arredondar a lombar na volta.",
+   "limite": "Tronco parado. O cabo não pode puxar você para a frente.",
+   "troca": [
+    "remada_peito_apoiado"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "remada_unilateral_cabo",
+   "nome": "Remada com um braço no cabo",
+   "grupo": "costas",
+   "cor": "amarelo",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 2,
+   "motivo": "O cabo tenta girar o tronco.",
+   "limite": "Carga leve, quadril e ombros de frente.",
+   "troca": [
+    "remada_peito_apoiado"
+   ],
+   "fontes": [
+    "E05"
+   ]
+  },
+  {
+   "id": "remada_invertida",
+   "nome": "Remada invertida na barra ou TRX",
+   "grupo": "costas",
+   "cor": "amarelo",
+   "equipamento": "corpo",
+   "local": "academia",
+   "fase": 2,
+   "motivo": "Teve carga lombar baixa no estudo, mas exige segurar o corpo reto.",
+   "limite": "Começar com o corpo quase em pé. Dobrar os joelhos se precisar.",
+   "troca": [
+    "remada_peito_apoiado"
+   ],
+   "fontes": [
+    "E05"
+   ]
+  },
+  {
+   "id": "pulldown_braco_reto",
+   "nome": "Pulldown com braço estendido",
+   "grupo": "costas",
+   "cor": "amarelo",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Em pé e inclinado, a lombar trabalha para segurar.",
+   "limite": "Carga leve, tronco quase reto.",
+   "troca": [
+    "puxada_frontal"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "barra_assistida",
+   "nome": "Barra fixa assistida (graviton)",
+   "grupo": "costas",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 2,
+   "motivo": "Subir e descer do aparelho pede cuidado, e o apoio de joelho pode incomodar a patela.",
+   "limite": "Usar o degrau, nunca pular.",
+   "troca": [
+    "puxada_frontal"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "remada_curvada",
+   "nome": "Remada curvada com barra",
+   "grupo": "costas",
+   "cor": "vermelho",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Foi a remada com maior carga na lombar entre as três testadas.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "remada_peito_apoiado"
+   ],
+   "fontes": [
+    "E05"
+   ]
+  },
+  {
+   "id": "remada_cavalinho_livre",
+   "nome": "Remada cavalinho sem apoio no peito",
+   "grupo": "costas",
+   "cor": "vermelho",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Mesma posição inclinada da remada curvada.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "remada_peito_apoiado"
+   ],
+   "fontes": [
+    "E05",
+    "CT"
+   ]
+  },
+  {
+   "id": "levantamento_terra",
+   "nome": "Levantamento terra",
+   "grupo": "costas",
+   "cor": "vermelho",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Carga alta com o tronco inclinado.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "remada_peito_apoiado",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "elevacao_lateral_sentado",
+   "nome": "Elevação lateral sentado com encosto",
+   "grupo": "ombros",
+   "cor": "verde",
+   "equipamento": "halter",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Carga leve e costas apoiadas.",
+   "limite": "Subir até a altura do ombro. Pegar os halteres do suporte, nunca do chão.",
+   "troca": [
+    "face_pull"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "face_pull",
+   "nome": "Face pull na polia",
+   "grupo": "ombros",
+   "cor": "verde",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Fortalece a parte de trás do ombro com carga leve.",
+   "limite": "Um pé à frente, tronco parado, puxar até a altura do rosto.",
+   "troca": [
+    "crucifixo_inverso_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "rotacao_externa",
+   "nome": "Rotação externa com elástico ou polia",
+   "grupo": "ombros",
+   "cor": "verde",
+   "equipamento": "polia",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Carga bem baixa, sem efeito na lombar.",
+   "limite": "Cotovelo colado no corpo.",
+   "troca": [
+    "face_pull"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "desenvolvimento_maquina",
+   "nome": "Desenvolvimento na máquina com encosto",
+   "grupo": "ombros",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Peso acima da cabeça comprime a coluna. Encosto e carga leve reduzem isso.",
+   "limite": "Esforço até 6, sem arquear, descer só até a altura da orelha.",
+   "troca": [
+    "elevacao_lateral_sentado"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "elevacao_lateral_em_pe",
+   "nome": "Elevação lateral em pé",
+   "grupo": "ombros",
+   "cor": "amarelo",
+   "equipamento": "halter",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "É fácil balançar o tronco.",
+   "limite": "Carga leve, joelhos soltos, sem impulso.",
+   "troca": [
+    "elevacao_lateral_sentado"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "desenvolvimento_em_pe",
+   "nome": "Desenvolvimento em pé com barra ou halter",
+   "grupo": "ombros",
+   "cor": "vermelho",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": 3,
+   "motivo": "Peso acima da cabeça sem encosto.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "elevacao_lateral_sentado"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "rosca_scott_maquina",
+   "nome": "Rosca Scott na máquina",
+   "grupo": "biceps",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Braço e peito apoiados, o tronco não participa.",
+   "limite": "Não esticar o cotovelo com tranco.",
+   "troca": [
+    "rosca_martelo_sentado"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "rosca_martelo_sentado",
+   "nome": "Rosca martelo sentado com encosto",
+   "grupo": "biceps",
+   "cor": "verde",
+   "equipamento": "halter",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Sentado e apoiado, sem balançar.",
+   "limite": "Pegar os halteres do suporte, nunca do chão.",
+   "troca": [
+    "rosca_scott_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "rosca_direta_em_pe",
+   "nome": "Rosca direta em pé",
+   "grupo": "biceps",
+   "cor": "amarelo",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Em pé é fácil puxar com a lombar.",
+   "limite": "Costas na parede ou carga leve.",
+   "troca": [
+    "rosca_scott_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "triceps_corda",
+   "nome": "Tríceps na polia com corda",
+   "grupo": "triceps",
+   "cor": "verde",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Carga leve com o tronco parado.",
+   "limite": "Um pé à frente, cotovelo colado no corpo.",
+   "troca": [
+    "triceps_maquina"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "triceps_maquina",
+   "nome": "Tríceps na máquina sentado",
+   "grupo": "triceps",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Costas apoiadas.",
+   "limite": "Não travar o cotovelo no fim.",
+   "troca": [
+    "triceps_corda"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "triceps_frances",
+   "nome": "Tríceps francês acima da cabeça",
+   "grupo": "triceps",
+   "cor": "amarelo",
+   "equipamento": "halter",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Braço acima da cabeça convida a arquear a lombar.",
+   "limite": "Sentado com encosto e carga leve.",
+   "troca": [
+    "triceps_corda"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "ponte_gluteo",
+   "nome": "Ponte de glúteo no chão",
+   "grupo": "quadril",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Fortalece o glúteo com esforço baixo na lombar.",
+   "limite": "Subir até alinhar tronco e coxa, sem arquear.",
+   "troca": [
+    "abducao_deitado"
+   ],
+   "fontes": [
+    "E07",
+    "E13"
+   ]
+  },
+  {
+   "id": "cadeira_abdutora",
+   "nome": "Cadeira abdutora",
+   "grupo": "quadril",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Fortalece a lateral do quadril, que ajuda a aliviar a patela.",
+   "limite": "Costas no encosto, sem inclinar para a frente.",
+   "troca": [
+    "abducao_deitado"
+   ],
+   "fontes": [
+    "E13",
+    "E14"
+   ]
+  },
+  {
+   "id": "abducao_deitado",
+   "nome": "Abertura de perna deitado de lado",
+   "grupo": "quadril",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Mesma função da abdutora, sem aparelho.",
+   "limite": "Quadril parado, perna um pouco para trás.",
+   "troca": [
+    "cadeira_abdutora"
+   ],
+   "fontes": [
+    "E13",
+    "E14"
+   ]
+  },
+  {
+   "id": "cadeira_adutora",
+   "nome": "Cadeira adutora",
+   "grupo": "quadril",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Completa o trabalho do quadril, sentado e apoiado.",
+   "limite": "Abrir só até onde é confortável.",
+   "troca": [
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "hip_thrust_maquina",
+   "nome": "Elevação de quadril na máquina (hip thrust)",
+   "grupo": "quadril",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 2,
+   "motivo": "Ótima para o glúteo, mas com carga é fácil arquear no topo.",
+   "limite": "Parar com o tronco reto e o queixo recolhido.",
+   "troca": [
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "coice_polia",
+   "nome": "Coice de glúteo na polia",
+   "grupo": "quadril",
+   "cor": "amarelo",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 2,
+   "motivo": "É fácil compensar com a lombar.",
+   "limite": "Amplitude curta e tronco apoiado.",
+   "troca": [
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "stiff",
+   "nome": "Stiff ou levantamento romeno",
+   "grupo": "quadril",
+   "cor": "vermelho",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": 3,
+   "motivo": "Carrega a lombar com o tronco inclinado.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "cadeira_flexora",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "bom_dia",
+   "nome": "Bom-dia com barra",
+   "grupo": "quadril",
+   "cor": "vermelho",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Barra nas costas com o tronco inclinado.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "kettlebell_swing",
+   "nome": "Balanço com kettlebell (swing)",
+   "grupo": "quadril",
+   "cor": "vermelho",
+   "equipamento": "halter",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Inclina e acelera o tronco com carga.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "leg_press_curto",
+   "nome": "Leg press com amplitude curta",
+   "grupo": "quadriceps",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "joelho": [
+    0,
+    50
+   ],
+   "motivo": "Fortalece a coxa sem peso em cima da coluna, desde que não desça muito.",
+   "limite": "Joelho dobra até 50° e não trava na subida. Quadril colado no banco, pés um pouco mais abertos que o quadril. Preferir máquina de pino.",
+   "troca": [
+    "sentar_levantar_alto",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "E10",
+    "E11"
+   ]
+  },
+  {
+   "id": "extensora_isometrica_60",
+   "nome": "Cadeira extensora parada a 60°",
+   "grupo": "quadriceps",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "joelho": [
+    60,
+    60
+   ],
+   "motivo": "Nesse ângulo o cruzado anterior quase não recebe carga, e é por onde começa o tratamento do tendão da patela.",
+   "limite": "Segurar parado com o joelho a 60°. Dor até 3 de 10.",
+   "troca": [
+    "leg_press_curto",
+    "cadeira_abdutora"
+   ],
+   "fontes": [
+    "E10",
+    "E15"
+   ]
+  },
+  {
+   "id": "extensora_90_45",
+   "nome": "Cadeira extensora na metade de baixo (90° a 45°)",
+   "grupo": "quadriceps",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "joelho": [
+    45,
+    90
+   ],
+   "motivo": "Nessa faixa a patela sofre menos.",
+   "limite": "Subir só até 45°, sem esticar o resto. Dor até 3 de 10.",
+   "troca": [
+    "extensora_isometrica_60",
+    "cadeira_abdutora"
+   ],
+   "fontes": [
+    "E09",
+    "E12"
+   ]
+  },
+  {
+   "id": "sentar_levantar_alto",
+   "nome": "Sentar e levantar de banco alto",
+   "grupo": "quadriceps",
+   "cor": "amarelo",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "joelho": [
+    0,
+    45
+   ],
+   "motivo": "É o agachamento do dia a dia, em amplitude curta.",
+   "limite": "Banco alto: joelho dobra até 45° e não avança muito além do pé.",
+   "troca": [
+    "leg_press_curto",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "E09",
+    "E10"
+   ]
+  },
+  {
+   "id": "isometria_parede",
+   "nome": "Cadeirinha na parede, rasa",
+   "grupo": "quadriceps",
+   "cor": "amarelo",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "joelho": [
+    0,
+    45
+   ],
+   "motivo": "Trabalha a coxa sem impacto, desde que seja rasa.",
+   "limite": "Joelho até 45°, pés bem à frente, 15 a 30 s.",
+   "troca": [
+    "sentar_levantar_alto",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "E09",
+    "E10"
+   ]
+  },
+  {
+   "id": "subir_degrau_baixo",
+   "nome": "Subir degrau baixo (10 a 15 cm)",
+   "grupo": "quadriceps",
+   "cor": "amarelo",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 2,
+   "motivo": "Prepara a perna para escada, só com o peso do corpo.",
+   "limite": "Devagar e com apoio de mão.",
+   "troca": [
+    "sentar_levantar_alto",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "extensora_completa",
+   "nome": "Cadeira extensora até esticar tudo, com carga",
+   "grupo": "quadriceps",
+   "cor": "vermelho",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 3,
+   "motivo": "Na parte final, a carga na patela e no cruzado anterior aumenta.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "extensora_isometrica_60",
+    "extensora_90_45",
+    "cadeira_abdutora"
+   ],
+   "fontes": [
+    "E09",
+    "E10"
+   ]
+  },
+  {
+   "id": "leg_press_profundo",
+   "nome": "Leg press descendo tudo",
+   "grupo": "quadriceps",
+   "cor": "vermelho",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 3,
+   "motivo": "A carga na patela cresce com o joelho muito dobrado, e o quadril enrola e arredonda a lombar.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "leg_press_curto",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "E10",
+    "E11"
+   ]
+  },
+  {
+   "id": "agachamento_barra",
+   "nome": "Agachamento livre com barra",
+   "grupo": "quadriceps",
+   "cor": "vermelho",
+   "equipamento": "barra",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "O peso fica direto em cima da coluna.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "leg_press_curto",
+    "sentar_levantar_alto",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "agachamento_hack",
+   "nome": "Agachamento na máquina hack",
+   "grupo": "quadriceps",
+   "cor": "vermelho",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Peso nos ombros e joelho muito dobrado.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "leg_press_curto",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "afundo_passada",
+   "nome": "Afundo, passada e búlgaro",
+   "grupo": "quadriceps",
+   "cor": "vermelho",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 3,
+   "motivo": "Dobra muito o joelho com a carga em uma perna só.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "sentar_levantar_alto",
+    "abducao_deitado"
+   ],
+   "fontes": [
+    "E10"
+   ]
+  },
+  {
+   "id": "cadeira_flexora",
+   "nome": "Cadeira flexora (sentado)",
+   "grupo": "posterior",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Fortalece a parte de trás da coxa com as costas apoiadas. Amarela porque falta saber qual é o ligamento do joelho.",
+   "limite": "Carga leve. Se puxar ou formigar atrás da perna, parar.",
+   "troca": [
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "mesa_flexora",
+   "nome": "Mesa flexora (de bruços)",
+   "grupo": "posterior",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "De bruços é fácil arquear a lombar para puxar mais.",
+   "limite": "Quadril colado no banco e carga leve.",
+   "troca": [
+    "cadeira_flexora",
+    "ponte_gluteo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "panturrilha_sentado",
+   "nome": "Panturrilha sentado",
+   "grupo": "panturrilha",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Sem peso na coluna.",
+   "limite": "Descer devagar, sem tranco.",
+   "troca": [
+    "panturrilha_leg_press"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "panturrilha_leg_press",
+   "nome": "Panturrilha no leg press",
+   "grupo": "panturrilha",
+   "cor": "amarelo",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Boa opção, mas o joelho não pode travar.",
+   "limite": "Joelho levemente dobrado e carga leve.",
+   "troca": [
+    "panturrilha_sentado"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "panturrilha_em_pe_maquina",
+   "nome": "Panturrilha em pé na máquina",
+   "grupo": "panturrilha",
+   "cor": "vermelho",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": 3,
+   "motivo": "O peso entra pelos ombros e desce pela coluna.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "panturrilha_sentado"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "bird_dog",
+   "nome": "Bird dog (quatro apoios)",
+   "grupo": "coluna",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Treina os músculos das costas com esforço baixo.",
+   "limite": "Quadril parado, perna só até a linha do tronco. Colchonete dobrado embaixo do joelho.",
+   "troca": [
+    "dead_bug",
+    "bird_dog_em_pe"
+   ],
+   "fontes": [
+    "E07",
+    "E08"
+   ]
+  },
+  {
+   "id": "prancha_lateral_joelhos",
+   "nome": "Prancha lateral com joelhos no chão",
+   "grupo": "coluna",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Fortalece a lateral do tronco com esforço moderado.",
+   "limite": "Corpo reto do joelho ao ombro, respirando normal.",
+   "troca": [
+    "prancha_lateral_parede"
+   ],
+   "fontes": [
+    "E07",
+    "E08"
+   ]
+  },
+  {
+   "id": "prancha_lateral_parede",
+   "nome": "Prancha lateral em pé na parede",
+   "grupo": "coluna",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Versão mais leve, para quando ajoelhar incomoda.",
+   "limite": "Antebraço na parede, corpo reto.",
+   "troca": [
+    "prancha_lateral_joelhos"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "dead_bug",
+   "nome": "Dead bug (barriga para cima)",
+   "grupo": "coluna",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Treina o abdômen com as costas apoiadas no chão.",
+   "limite": "Descer a perna só até a lombar começar a mexer.",
+   "troca": [
+    "bird_dog"
+   ],
+   "fontes": [
+    "E02",
+    "CT"
+   ]
+  },
+  {
+   "id": "curl_up_mcgill",
+   "nome": "Curl-up do McGill",
+   "grupo": "coluna",
+   "cor": "amarelo",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Trabalha o abdômen com menos compressão que o abdominal comum.",
+   "limite": "Mão embaixo da lombar. Só cabeça e ombros saem do chão.",
+   "troca": [
+    "dead_bug"
+   ],
+   "fontes": [
+    "E06",
+    "E08"
+   ]
+  },
+  {
+   "id": "pallof_press",
+   "nome": "Pallof press na polia",
+   "grupo": "coluna",
+   "cor": "amarelo",
+   "equipamento": "polia",
+   "local": "academia",
+   "fase": 1,
+   "motivo": "Treina o tronco a não girar.",
+   "limite": "Carga leve. Se o tronco girar, baixar a carga.",
+   "troca": [
+    "dead_bug"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "bird_dog_em_pe",
+   "nome": "Bird dog em pé com apoio",
+   "grupo": "coluna",
+   "cor": "amarelo",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Alternativa quando ajoelhar dói. Pede equilíbrio.",
+   "limite": "Uma mão na parede, movimento curto.",
+   "troca": [
+    "dead_bug"
+   ],
+   "fontes": [
+    "E22"
+   ]
+  },
+  {
+   "id": "prancha_frontal",
+   "nome": "Prancha frontal",
+   "grupo": "coluna",
+   "cor": "amarelo",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Se o quadril cai, a lombar arqueia.",
+   "limite": "Antebraços na bancada ou joelhos no chão, até 20 s.",
+   "troca": [
+    "dead_bug"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "prancha_lateral_completa",
+   "nome": "Prancha lateral com pernas esticadas",
+   "grupo": "coluna",
+   "cor": "amarelo",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 2,
+   "motivo": "Passo seguinte da prancha lateral.",
+   "limite": "Só depois de segurar 30 s com os joelhos no chão.",
+   "troca": [
+    "prancha_lateral_joelhos"
+   ],
+   "fontes": [
+    "E07"
+   ]
+  },
+  {
+   "id": "banco_romano",
+   "nome": "Extensão no banco romano",
+   "grupo": "coluna",
+   "cor": "vermelho",
+   "equipamento": "corpo",
+   "local": "academia",
+   "fase": 3,
+   "motivo": "Pede esforço alto da lombar.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "bird_dog"
+   ],
+   "fontes": [
+    "E07"
+   ]
+  },
+  {
+   "id": "superman",
+   "nome": "Superman no chão",
+   "grupo": "coluna",
+   "cor": "vermelho",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 3,
+   "motivo": "Levanta braços e pernas juntos e pede esforço alto com a lombar arqueada.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "bird_dog"
+   ],
+   "fontes": [
+    "E07"
+   ]
+  },
+  {
+   "id": "abdominal_completo",
+   "nome": "Abdominal completo, canivete e infra",
+   "grupo": "coluna",
+   "cor": "vermelho",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": "medico",
+   "motivo": "Dobra a coluna com mais compressão.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "dead_bug",
+    "curl_up_mcgill"
+   ],
+   "fontes": [
+    "E06"
+   ]
+  },
+  {
+   "id": "giro_tronco",
+   "nome": "Giro russo e máquina de rotação",
+   "grupo": "coluna",
+   "cor": "vermelho",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Gira a coluna com carga.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "dead_bug",
+    "pallof_press"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "gato_camelo",
+   "nome": "Gato-camelo",
+   "grupo": "mobilidade",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Solta a coluna sem carga.",
+   "limite": "Devagar, sem forçar o fim do movimento.",
+   "troca": [
+    "along_flexor_quadril"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "along_flexor_quadril",
+   "nome": "Alongamento da frente do quadril em pé",
+   "grupo": "mobilidade",
+   "cor": "verde",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Alonga a frente do quadril sem precisar ajoelhar.",
+   "limite": "Contrair o glúteo e não arquear a lombar.",
+   "troca": [
+    "gato_camelo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "along_posterior_faixa",
+   "nome": "Alongamento de posterior deitado com faixa",
+   "grupo": "mobilidade",
+   "cor": "amarelo",
+   "equipamento": "elástico",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Pode irritar o nervo se puxar demais.",
+   "limite": "Parar se formigar.",
+   "troca": [
+    "gato_camelo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "mao_no_pe",
+   "nome": "Encostar a mão no pé, em pé",
+   "grupo": "mobilidade",
+   "cor": "vermelho",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": 3,
+   "motivo": "Dobra a lombar até o limite.",
+   "limite": "Não fazer nesta fase.",
+   "troca": [
+    "gato_camelo"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  },
+  {
+   "id": "bike",
+   "nome": "Bicicleta ergométrica",
+   "grupo": "cardio",
+   "cor": "verde",
+   "equipamento": "máquina",
+   "local": "ambos",
+   "fase": 1,
+   "motivo": "Liberada para você, com carga pequena no joelho em intensidade moderada.",
+   "limite": "20 a 30 min por dia, selim alto, giro leve e constante.",
+   "troca": [],
+   "fontes": [
+    "RM",
+    "E16",
+    "E17",
+    "E18"
+   ]
+  },
+  {
+   "id": "esteira",
+   "nome": "Esteira (andar ou correr)",
+   "grupo": "cardio",
+   "cor": "vermelho",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Ainda não liberada para você.",
+   "limite": "Só muda com liberação registrada pelo profissional.",
+   "troca": [
+    "bike"
+   ],
+   "fontes": [
+    "RM"
+   ]
+  },
+  {
+   "id": "corrida_saltos",
+   "nome": "Corrida, corda e saltos",
+   "grupo": "cardio",
+   "cor": "vermelho",
+   "equipamento": "corpo",
+   "local": "ambos",
+   "fase": "medico",
+   "motivo": "Impacto. Só entram no fim da reabilitação.",
+   "limite": "Só muda com liberação registrada pelo profissional.",
+   "troca": [
+    "bike"
+   ],
+   "fontes": [
+    "RM",
+    "E15"
+   ]
+  },
+  {
+   "id": "eliptico",
+   "nome": "Elíptico",
+   "grupo": "cardio",
+   "cor": "vermelho",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Sem liberação registrada.",
+   "limite": "Só muda com liberação registrada pelo profissional.",
+   "troca": [
+    "bike"
+   ],
+   "fontes": [
+    "RM"
+   ]
+  },
+  {
+   "id": "remo_ergometro",
+   "nome": "Remo ergômetro",
+   "grupo": "cardio",
+   "cor": "vermelho",
+   "equipamento": "máquina",
+   "local": "academia",
+   "fase": "medico",
+   "motivo": "Dobra a lombar muitas vezes com carga.",
+   "limite": "Só muda com liberação registrada pelo profissional.",
+   "troca": [
+    "bike"
+   ],
+   "fontes": [
+    "CT"
+   ]
+  }
+ ]
+}

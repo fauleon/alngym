@@ -40,7 +40,9 @@ Em uma tela de 390 px, as primeiras linhas aparecem imediatamente e as demais fi
 ## Estados que precisam de desenho
 
 - Sem plano: “Sua ficha ainda não está disponível”. Acesso ao perfil e às orientações já cadastradas.
-- Tudo amarelo ou vermelho: mostrar os itens e seus motivos. Remover “Começar treino” se nenhum item puder começar; manter “Ver minha ficha”.
-- Máquina ocupada ou diferente: “Ver alternativas do meu plano”. Apenas variantes aprovadas individualmente podem ser iniciadas.
+- Dia com cautelas: sempre mostrar os sete dias e seus itens. Se houver item iniciável, oferecer “Iniciar itens disponíveis”. Quando faltar um ajuste objetivo de um exercício já abrangido pela orientação, permitir registrar o ajuste no cartão. Se todos estiverem suspensos ou pendentes de orientação, abrir a ficha normalmente e explicar cada pendência.
+- Máquina ocupada ou diferente: “Ver alternativas do meu plano”. Permitir variantes cobertas pelo escopo registrado e compatíveis com seus limites. Uma alternativa fora desse escopo fica pendente.
 - Mudança do plano com a tela aberta: informar a alteração, preservar registros anteriores e reavaliar as ações.
 - Vídeo indisponível, sem conexão, sessão expirada, senha inválida, data sem treino e histórico vazio têm ações de recuperação específicas.
+
+No perfil pessoal, “Registrar orientação recebida” pede atividade ou grupo autorizado, condições e exceções. Mostrar “Orientação relatada por você”. Se a orientação foi só para alguns exercícios, registrar quais foram reconhecidos. O botão “Entendi” apenas fecha a mensagem e nunca cria autorização.

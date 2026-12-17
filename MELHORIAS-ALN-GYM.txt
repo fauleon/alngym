@@ -1,0 +1,166 @@
+ALN GYM — O QUE MELHORAR PARA VIRAR UM BAITA APP
+Análise feita em 16/12/2026 sobre o estado atual do repositório (commit 11d5bcf).
+Nada foi alterado no código; isto é só a lista de melhorias.
+
+======================================================================
+COMO ESTÁ HOJE (RESUMO)
+======================================================================
+- No ar em https://gym.alndigital.com.br (Railway + Postgres + HTTPS).
+- Backend FastAPI: cerca de 7.900 linhas, 9 módulos de rotas, 26 testes passando.
+- Frontend React/PWA: cerca de 16.000 linhas, 23 telas com carregamento sob demanda.
+- Identidade nórdica ALN aplicada; integração com o relógio (Amazfit/Zepp) ainda não existe.
+- Pendências que já estavam registradas: piloto em iPhone/Android reais, A11, A15, A16,
+  revisão clínica dos textos, ensaio de backup.
+
+A base é sólida: regras clínicas no servidor, versões de ficha, privacidade levada a sério.
+O que falta para virar "top de top" divide-se em 3 blocos:
+  1) Fundação técnica: evita dor de cabeça agora que há dados reais.
+  2) Experiência de uso: o que faz a pessoa abrir o app todo dia.
+  3) Recursos novos: o que diferencia o app.
+
+======================================================================
+1. FUNDAÇÃO TÉCNICA (FAZER PRIMEIRO)
+======================================================================
+
+1.1 Migrações de banco (PRIORIDADE MÁXIMA)
+    Hoje as tabelas são criadas com create_all() na inicialização, sem Alembic.
+    Isso funciona para criar tabelas novas, mas NÃO altera tabelas que já existem.
+    Agora que há dados reais no Postgres, a primeira mudança de coluna vai exigir
+    mexer no banco à mão.
+    -> Adotar Alembic, gerar a migração inicial igual ao banco atual e rodar
+       "alembic upgrade head" no início de cada deploy.
+
+1.2 Backup automático e testado
+    O procedimento está no README, mas nunca foi executado.
+    -> Rotina diária de pg_dump para um armazenamento separado (bucket do Railway ou S3),
+       com retenção (ex.: 7 diários + 4 semanais), e um ensaio de restauração por mês.
+    -> Dado de saúde perdido não volta. Este item vale mais que qualquer tela nova.
+
+1.3 Integração contínua (CI)
+    Não existe .github/workflows. Os testes só rodam quando alguém lembra.
+    -> GitHub Actions: pytest + typecheck + build a cada push, deploy no Railway só se
+       tudo passar. Precisa de um repositório remoto (hoje o Git é só local).
+
+1.4 Testes de ponta a ponta no navegador
+    Os 26 testes cobrem bem o backend; o frontend tem 1 teste.
+    -> Playwright com 5 a 8 roteiros: login e troca de senha, treino completo com
+       descanso, "Senti algo", publicar ficha, convite de profissional.
+    -> Rodar também com perfil de rede lenta e offline (fecha A11 e A16 de verdade).
+
+1.5 Monitoramento de erros
+    Se o app quebrar no iPhone, hoje ninguém fica sabendo.
+    -> Sentry (ou similar) no front e no back, com dados pessoais removidos dos eventos.
+    -> Alerta do Railway para healthcheck falhando e uso de memória.
+
+1.6 Limite de tentativas de login guardado em memória
+    O RateLimiter vive na memória do processo: zera a cada deploy e não funciona se
+    houver mais de uma instância.
+    -> Guardar no Postgres (tabela simples) ou Redis quando houver escala.
+
+1.7 Organização do código
+    - CSS em 4 arquivos que se sobrepõem (app.css 3.267 linhas, screens.css 2.464,
+      nordic.css e refresh.css por cima). A identidade nova foi aplicada "por cima",
+      o que gera regras brigando entre si.
+      -> Unificar os tokens (cores, espaços, raios) num só lugar e remover as camadas
+         de sobrescrita. Facilita o modo escuro e qualquer ajuste visual futuro.
+    - routers/training.py com 1.065 linhas: separar em sessão, séries e cardio.
+    - api/types.ts escrito à mão (822 linhas): gerar automaticamente a partir do
+      OpenAPI do FastAPI, assim front e back nunca ficam desalinhados.
+    - Pacote principal do JS com 435 KB: conferir o que entrou nele (figuras SVG e
+      gráficos podem ir para chunks próprios) para abrir mais rápido no 4G.
+
+1.8 Dependências e configuração
+    - requirements.txt só com versões mínimas (">="): um deploy pode puxar uma versão
+      nova que quebra. -> Fixar versões (pip-tools ou uv lock).
+    - Aviso de descontinuação Starlette/httpx já registrado: atualizar junto.
+    - railway.json "legado" diverge da configuração real do serviço: escolher uma
+      fonte da verdade (de preferência o arquivo, versionado).
+    - artifacts/production-first-access.txt guarda a senha inicial: apagar assim que
+      o primeiro acesso for feito.
+
+======================================================================
+2. EXPERIÊNCIA DE USO (O QUE FAZ VOLTAR TODO DIA)
+======================================================================
+
+2.1 Notificações push
+    O iPhone (iOS 16.4+) aceita push em PWA instalado na Tela de Início.
+    -> Lembrete do treino do dia, fim do descanso com a tela bloqueada, aviso quando o
+       profissional publicar nova ficha ou liberar um exercício, lembrete de água.
+    -> Texto neutro na tela bloqueada (nada clínico), como o planejamento pedia.
+
+2.2 Treino ainda mais fluido
+    - Preencher a série com a carga/repetições da última vez e um toque para "igual".
+    - Sugestão visual de anilhas (quanto colocar de cada lado da barra).
+    - Live Activity não existe em PWA; alternativa: manter o cronômetro grande e o
+      som/vibração mais fortes, e o resumo do descanso no título da aba.
+    - Modo "uma mão": botões principais na metade de baixo da tela.
+
+2.3 Evolução que motiva
+    - Recordes pessoais (maior carga, mais repetições, maior volume) com destaque
+      quando batidos.
+    - Volume semanal por grupo muscular e sequência de semanas cumpridas.
+    - Comparação "este mês x mês passado" e fotos de progresso (privadas, opcionais).
+    - Linha do tempo da coluna: dor por região x treino, para conversar com o médico.
+
+2.4 Funcionar sem internet de verdade
+    Hoje só a interface fica salva; a ficha e o treino precisam da rede.
+    -> Guardar a ficha da semana (sem dados clínicos sensíveis além do necessário)
+       e permitir registrar séries offline com fila de envio, que já existe em parte.
+       Academia com sinal ruim é o caso mais comum.
+
+2.5 Acessibilidade (fecha A15)
+    - Passar o app inteiro com VoiceOver no iPhone real.
+    - Respeitar o tamanho de texto do sistema e "reduzir movimento".
+    - Contraste revisado depois da troca de paleta (lima sobre claro é arriscado).
+
+2.6 Primeiro uso e ajuda
+    - Tour curto na primeira vez em cada área (Treino, Saúde, Academias).
+    - Estados vazios com uma ação clara ("Cadastre sua primeira academia").
+    - Página "Como funciona a cor de cada exercício" para o aluno entender as regras.
+
+======================================================================
+3. RECURSOS NOVOS (DIFERENCIAIS)
+======================================================================
+
+3.1 Relógio e saúde (já estudado em INTEGRACAO-RELOGIO.md)
+    - Caminho realista no iPhone: um app nativo pequeno (ou Capacitor) que lê o
+      Apple Saúde via HealthKit e envia para a API. O PWA sozinho não lê HealthKit.
+    - Caminho Zepp oficial: depende de aprovação como parceiro.
+    - Uso: frequência cardíaca no cardio, sono e passos no "Como você está".
+      Regra mantida: dado do relógio nunca libera exercício sozinho.
+
+3.2 Profissionais
+    - Mensagens curtas entre aluno e profissional dentro do app (com histórico).
+    - Modelos de ficha reutilizáveis para o profissional.
+    - Assinatura do profissional no relatório PDF e exportação para o prontuário.
+    - Agenda com confirmação de consulta e lembrete.
+
+3.3 Dieta
+    - Leitura de código de barras para alimentos industrializados (base Open Food Facts).
+    - Refeições favoritas e "repetir ontem".
+    - Base TACO completa (hoje são 68 alimentos de referência).
+
+3.4 Academias e Wellhub
+    - Check-in automático por proximidade (quando o app estiver aberto) para contar
+      visitas sem digitar.
+    - Ficha adaptada por academia: trocar exercício quando aquela academia não tem o
+      aparelho (o app já sabe que aparelho diferente vira amarelo).
+
+3.5 Biblioteca de exercícios
+    - Ampliar as 40 variações e permitir vídeo curto próprio por exercício
+      (gravado pelo aluno ou pelo profissional), guardado com privacidade.
+
+3.6 Dados do aluno
+    - Exportar tudo (JSON/CSV) e excluir conta pelo próprio app (LGPD).
+    - Registro de consentimentos: o que cada profissional pode ver e desde quando.
+
+======================================================================
+ORDEM SUGERIDA
+======================================================================
+Semana 1: 1.1 Alembic, 1.2 backup automático, apagar credencial do artifacts, 1.8 versões fixas.
+Semana 2: 1.3 CI + repositório remoto, 1.5 monitoramento, piloto no iPhone real.
+Semana 3-4: 2.1 push, 2.2 treino fluido, 2.3 recordes e evolução, 2.5 VoiceOver.
+Depois: 1.7 limpeza de CSS e tipos gerados, 2.4 offline completo, bloco 3 conforme prioridade.
+
+Regra de ouro para cada melhoria: teste automatizado junto, sem enfraquecer as regras
+clínicas (servidor decide, fonte sempre visível, "sem resposta" nunca vira "sem sintomas").

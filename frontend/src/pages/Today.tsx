@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { CalendarCheck, ChevronRight, Droplet, MapPin, Moon, OctagonAlert, Play, Plus, ShieldCheck, Stethoscope, Sunrise } from 'lucide-react'
+import { CalendarCheck, ChevronRight, Droplet, House, Info, MapPin, Moon, OctagonAlert, Play, Plus, ShieldCheck, Stethoscope, Sunrise, Timer, Undo2 } from 'lucide-react'
 import { ApiError, errorMessage } from '../api/client'
 import { post, useAppointments, useGyms, useNutritionDay, usePatientMutation, useWeek } from '../api/hooks'
 import type { Session, WeekDay } from '../api/types'
@@ -8,12 +8,22 @@ import { Avatar, Button, ErrorBlock, Section, Skeleton } from '../components/ui'
 import { CountChips, ExerciseCard, SuspendedList, WeekStrip } from '../components/training'
 import { Ring } from '../components/charts'
 import { CheckinSheet } from '../components/CheckinSheet'
-import { NordicMark } from '../components/NordicMark'
+import { NotGoingSheet, useDayOverride } from '../components/DaySheets'
+import { BrandLogo } from '../components/Logo'
 import { useAuth } from '../state/auth'
+import { useBase } from '../state/patient'
 import { useToast } from '../state/toast'
 import { openUrgent } from '../state/urgent'
 import { fmtDayLong, fmtNum, fmtTime, fmtDayShort, greeting, parseDay, pluralWord, WEEKDAYS } from '../lib/format'
 import { haptic, unlockAudio, uuid } from '../lib/device'
+
+const DAY_MODE_LABEL: Record<string, string> = {
+  leve_pernas: 'Leve para pernas',
+  leve: 'Dia leve',
+  parar: 'Sem treino hoje',
+  emergencia: 'Emergência',
+  nao_avaliado: 'Ainda não avaliado',
+}
 
 function dayProgress(day: WeekDay | undefined) {
   if (!day) return { done: 0, total: 0 }
@@ -37,6 +47,10 @@ export default function Today() {
   const gyms = useGyms()
   const appts = useAppointments('upcoming')
   const [checkin, setCheckin] = useState<null | { moment: 'pre_session' | 'next_day' | 'anytime'; sessionId?: string; title?: string; thenStart?: boolean }>(null)
+  const [notGoing, setNotGoing] = useState(false)
+  const [short, setShort] = useState(false)
+  const override = useDayOverride()
+  const base = useBase()
 
   useEffect(() => {
     document.title = 'Hoje · ALN Gym'
@@ -45,7 +59,12 @@ export default function Today() {
   const day = w?.days.find((d) => d.is_today)
   const prog = dayProgress(day)
   const currentGym = gyms.data?.gyms.find((g) => g.id === gyms.data?.current_gym_id) ?? null
-  const startable = day?.items.some((i) => i.decision.state === 'green') ?? false
+  const startable = day?.items.some((i) => i.decision.can_start) ?? false
+  const allStartable = day?.items.every((i) => i.decision.can_start) ?? false
+  const ovr = day?.override ?? null
+  const adjusted = ovr?.kind === 'moved' || ovr?.kind === 'skipped'
+  const atHome = ovr?.kind === 'home'
+  const mode = w?.day_mode ?? 'normal'
   const pendingGuide = useMemo(
     () => new Set((w?.days ?? []).flatMap((d) => d.items.filter((i) => i.decision.reason_code === 'CLEARANCE_PENDING').map((i) => i.variant.id))).size,
     [w],
@@ -53,7 +72,7 @@ export default function Today() {
   const finishedToday = day?.sessions.some((s) => s.status !== 'open') ?? false
   const open = w?.open_session && w.open_session.status === 'open' ? w.open_session : null
 
-  const start = usePatientMutation((base, v: { gym_id: string | null }) => post<Session>(`${base}/sessions`, { client_key: uuid(), gym_id: v.gym_id }), {
+  const start = usePatientMutation((base, v: { gym_id: string | null }) => post<Session>(`${base}/sessions`, { client_key: uuid(), gym_id: v.gym_id, short }), {
     onSuccess: (s) => navigate(`/treino/${s.id}`, { viewTransition: true }),
   })
 
@@ -71,6 +90,10 @@ export default function Today() {
           if (e instanceof ApiError) {
             if (e.code === 'CHECKIN_REQUIRED') return setCheckin({ moment: 'pre_session', thenStart: true })
             if (e.code === 'SAFETY_HOLD') return openUrgent(((e.data.hold as { reasons?: string[] } | undefined)?.reasons ?? []) as string[])
+            if (e.code === 'DIA_PARAR') {
+              haptic('warning')
+              return toast(e.message, 'warning')
+            }
           }
           haptic('error')
           toast(errorMessage(e), 'error')
@@ -96,11 +119,13 @@ export default function Today() {
   return (
     <>
       <div className="hero hero-standalone">
-        <NordicMark />
-        <div className="training-signature"><span /> ALN GYM <span className="signature-divider">/</span> FORÇA COM PROPÓSITO</div>
+        <div className="hero-brand"><BrandLogo /><span>FORÇA COM PROPÓSITO</span></div>
         <div className="hero-top">
           <div>
-            <p className="hero-kicker">{today ? fmtDayLong(today) : ' '}</p>
+            <p className="hero-kicker">
+              {today ? fmtDayLong(today) : ' '}
+              {w?.program ? ` · Semana ${w.program.week} de ${w.program.of}` : ''}
+            </p>
             <h1 className="hero-title">
               {greeting()}
               {firstName ? `, ${firstName}` : ''}
@@ -144,7 +169,7 @@ export default function Today() {
                 </span>
               )}
               <div className="grow">
-                <p className="hero-kicker">{day?.items.length ? 'Treino de hoje' : 'Hoje'}</p>
+                <p className="hero-kicker">{atHome ? 'Treino em casa' : day?.items.length ? 'Treino de hoje' : 'Hoje'}</p>
                 <p className="today-focus">{day?.items.length ? day.focus || `Treino de ${WEEKDAYS[day.weekday]}` : 'Dia de descanso'}</p>
                 {day && day.items.length > 0 && <CountChips counts={day.counts} dark />}
               </div>
@@ -153,6 +178,15 @@ export default function Today() {
               <Button className="btn-hero" size="xl" block icon={<Play size={22} aria-hidden />} onClick={() => navigate(`/treino/${open.id}`, { viewTransition: true })}>
                 Continuar treino
               </Button>
+            ) : day && adjusted ? (
+              <div className="stack-sm">
+                <p className="today-done">
+                  {ovr?.kind === 'moved' ? `Treino de hoje movido para ${fmtDayShort(ovr.moved_to ?? '')}.` : 'Registrado que hoje você não foi. Amanhã segue normal, sem compensar.'}
+                </p>
+                <Button className="btn-hero-ghost" variant="outline" block icon={<Undo2 size={18} aria-hidden />} loading={override.isPending} onClick={() => day && override.mutate({ date: day.date, action: 'clear' })}>
+                  Desfazer
+                </Button>
+              </div>
             ) : day && day.items.length > 0 ? (
               finishedToday ? (
                 <div className="stack-sm">
@@ -166,8 +200,25 @@ export default function Today() {
               ) : startable ? (
                 <>
                   <Button className="btn-hero" size="xl" block loading={start.isPending} icon={<Play size={22} aria-hidden />} onClick={doStart}>
-                    {w?.checked_in_today ? 'Começar treino' : 'Responder e começar'}
+                    {w?.checked_in_today ? (short ? 'Começar versão curta' : allStartable ? 'Começar treino' : 'Iniciar itens disponíveis') : 'Responder e começar'}
                   </Button>
+                  <div className="row-wrap">
+                    {day.has_essential && (
+                      <Button className="btn-hero-ghost" variant="outline" size="sm" icon={<Timer size={16} aria-hidden />} aria-pressed={short} onClick={() => setShort((v) => !v)}>
+                        {short ? 'Treino completo' : 'Tenho pouco tempo'}
+                      </Button>
+                    )}
+                    {atHome ? (
+                      <Button className="btn-hero-ghost" variant="outline" size="sm" icon={<Undo2 size={16} aria-hidden />} onClick={() => override.mutate({ date: day.date, action: 'clear' })}>
+                        Vou à academia
+                      </Button>
+                    ) : (
+                      <Button className="btn-hero-ghost" variant="outline" size="sm" icon={<House size={16} aria-hidden />} onClick={() => setNotGoing(true)}>
+                        Hoje não vou à academia
+                      </Button>
+                    )}
+                  </div>
+                  {short && <p className="today-gym">Só os exercícios ★ e a bicicleta.</p>}
                   <p className="today-gym">
                     <MapPin size={14} aria-hidden />
                     {currentGym ? currentGym.name : 'Sem academia selecionada'} ·{' '}
@@ -177,7 +228,12 @@ export default function Today() {
                   </p>
                 </>
               ) : (
-                <p className="today-done">Nenhum exercício de hoje pode ser iniciado agora. Veja os motivos abaixo.</p>
+                <div className="stack-sm">
+                  <p className="today-done">Nenhum exercício de hoje pode começar agora. Cada pendência está explicada abaixo.</p>
+                  <Link className="btn-hero-ghost btn btn-outline btn-md btn-block" to={`${base}/perfil/clinico`} viewTransition>
+                    Registrar orientação recebida
+                  </Link>
+                </div>
               )
             ) : (
               <Button className="btn-hero-ghost" variant="outline" block onClick={() => setCheckin({ moment: 'anytime' })}>
@@ -189,7 +245,40 @@ export default function Today() {
       </div>
 
       <main className="page dashboard-page">
+        <Link className="btn btn-secondary" to="/meus-treinos">Editar treino / Novo treino</Link>
         {week.isError && <ErrorBlock error={week.error} retry={() => void week.refetch()} />}
+
+        {w && !w.hold && mode !== 'normal' && w.day_mode_text && (
+          <div className={`state-panel ${mode === 'parar' || mode === 'emergencia' ? 's-red' : 's-yellow'}`} role={mode === 'parar' ? 'alert' : undefined}>
+            <div className="state-panel-head">
+              <Info size={18} aria-hidden /> {DAY_MODE_LABEL[mode] ?? 'Modo do dia'}
+            </div>
+            <p>{w.day_mode_text}</p>
+            {mode === 'nao_avaliado' && day && day.items.length > 0 && (
+              <Button size="sm" variant="secondary" onClick={() => setCheckin({ moment: 'pre_session' })}>
+                Responder agora
+              </Button>
+            )}
+          </div>
+        )}
+
+        {w?.missed_text && <p className="muted">{w.missed_text}</p>}
+
+        {w?.notice && (
+          <div className="state-panel s-yellow">
+            <div className="state-panel-head">
+              <Info size={18} aria-hidden /> Força
+            </div>
+            <p>{w.notice.text}</p>
+            <div className="stack-sm">
+              {w.notice.alternatives.map((v) => (
+                <Link key={v.id} to={`${base}/exercicio/${v.id}`} className="section-link" viewTransition>
+                  {v.name} <ChevronRight size={14} aria-hidden />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {w?.feedback_pending.map((f) => (
           <button
@@ -335,6 +424,8 @@ export default function Today() {
           </Link>
         </div>
       </main>
+
+      {notGoing && day && w && <NotGoingSheet open onClose={() => setNotGoing(false)} day={day} days={w.days} />}
 
       {checkin && (
         <CheckinSheet

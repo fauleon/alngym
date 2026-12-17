@@ -57,6 +57,7 @@ export function CheckinSheet({ open, onClose, moment, title, sessionId, itemId, 
   const [flags, setFlags] = useState<string[]>([])
   const [none, setNone] = useState(false)
   const [note, setNote] = useState('')
+  const [leg, setLeg] = useState<null | 'nao' | 'igual' | 'novo' | 'pior'>(null)
   const [result, setResult] = useState<string | null>(null)
   const [tried, setTried] = useState(false)
   const clientUuid = useMemo(() => (open ? uuid() : ''), [open])
@@ -67,6 +68,7 @@ export function CheckinSheet({ open, onClose, moment, title, sessionId, itemId, 
       setFlags([])
       setNone(false)
       setNote('')
+      setLeg(null)
       setResult(null)
       setTried(false)
       setExtra([])
@@ -87,6 +89,7 @@ export function CheckinSheet({ open, onClose, moment, title, sessionId, itemId, 
         red_flags: flags,
         red_flags_none: none,
         note: note.trim() || null,
+        leg_symptoms: leg,
       })
     }
     const r = await post<CheckInResult>(`${base}/checkins`, {
@@ -97,8 +100,9 @@ export function CheckinSheet({ open, onClose, moment, title, sessionId, itemId, 
       red_flags: flags,
       red_flags_none: none,
       note: note.trim() || null,
+      leg_symptoms: moment === 'next_day' ? null : leg,
     })
-    return { hold: r.hold, message: r.message, session: undefined as Session | undefined }
+    return { hold: r.hold, message: r.message ?? (r.day_mode === 'parar' ? r.day_mode_text ?? null : null), session: undefined as Session | undefined, dayMode: r.day_mode }
   })
 
   const answered = flags.length > 0 || none
@@ -121,7 +125,7 @@ export function CheckinSheet({ open, onClose, moment, title, sessionId, itemId, 
           onDone?.(r)
           return
         }
-        const worse = moment === 'during' || Object.values(regions).some((x) => x.status === 'pior' || x.status === 'novo')
+        const worse = moment === 'during' || leg === 'novo' || leg === 'pior' || ('dayMode' in r && r.dayMode === 'parar') || Object.values(regions).some((x) => x.status === 'pior' || x.status === 'novo')
         if (worse && r.message) {
           haptic('warning')
           setResult(moment === 'during' ? WORSE_TEXT : r.message)
@@ -242,6 +246,28 @@ export function CheckinSheet({ open, onClose, moment, title, sessionId, itemId, 
           </div>
         )}
       </div>
+
+      {moment !== 'next_day' && (
+        <div className="stack-sm" role="group" aria-labelledby="leg-title">
+          <h3 id="leg-title" className="sheet-subtitle">
+            Dor que desce para a perna, formigamento ou dormência?
+          </h3>
+          <div className="region-status" role="radiogroup" aria-labelledby="leg-title">
+            {(
+              [
+                ['nao', 'Não tenho'],
+                ['igual', 'Igual ao normal'],
+                ['novo', 'Apareceu agora'],
+                ['pior', 'Pior que o normal'],
+              ] as const
+            ).map(([v, label]) => (
+              <Chip key={v} radio selected={leg === v} onClick={() => setLeg(leg === v ? null : v)}>
+                {label}
+              </Chip>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="stack-sm" role="group" aria-labelledby="rf-title">
         <h3 id="rf-title" className="sheet-subtitle">

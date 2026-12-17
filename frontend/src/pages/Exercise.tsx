@@ -1,3 +1,4 @@
+import { ExecutionAdjustmentForm } from '../components/Guidance'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { Camera, ExternalLink, Link as LinkIcon, MessageSquareWarning, Pencil, Settings, ShieldCheck, Sparkles, Trash, Wind } from 'lucide-react'
@@ -101,6 +102,7 @@ function ExerciseBody({ d, can, isSelf, accompanied }: { d: VariantDetail; can?:
   return (
     <>
       {blocked && decisionPanel}
+      {isSelf && <ExecutionAdjustmentForm decision={dec} />}
 
       <div className="fig-stage">
         <ExerciseFigure figure={v.figure} muscles={v.muscles} mode={stage as FigureMode} markers={stage !== 'animate' || v.markers.length > 0} label={`Demonstração: ${v.name}`} />
@@ -420,6 +422,32 @@ function ExerciseBody({ d, can, isSelf, accompanied }: { d: VariantDetail; can?:
             ))}
           </div>
           <p className="faint">Só variantes liberadas para você podem ser iniciadas no treino.</p>
+        </Section>
+      )}
+
+      {(d.evidence?.length ?? 0) > 0 && (
+        <Section title="Ver fonte">
+          {v.limit && <p className="muted">{v.limit}</p>}
+          <ul className="evidence-list">
+            {d.evidence!.map((e) => (
+              <li key={e.id}>
+                <strong>{e.id}</strong> · {e.text}
+                <span className="block small faint">
+                  {e.title}
+                  {e.year ? ` (${e.year})` : ''}
+                  {e.url && (
+                    <>
+                      {' · '}
+                      <a href={e.url} target="_blank" rel="noreferrer noopener">
+                        abrir
+                      </a>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="faint small">Conteúdo do catálogo, aguardando confirmação do seu profissional.</p>
         </Section>
       )}
 

@@ -24,3 +24,6 @@ artifacts/
 .idea/
 .DS_Store
 Thumbs.db
+
+# cache incremental do TypeScript
+*.tsbuildinfo

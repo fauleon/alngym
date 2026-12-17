@@ -119,3 +119,72 @@ button,input,select,textarea { font-family:var(--font-body); }
 @media (max-width:360px) { .training-signature { font-size:8px; gap:6px; } .ex-card { gap:10px; padding:14px 12px; } .athlete-app .today-focus { font-size:23px; } .today-top { gap:12px; } }
 @media (prefers-reduced-motion:reduce) { .btn { transition:none; } }
 @media print { .nordic-mark,.training-signature { display:none; } }
+
+/* ALN Gym: graphite, silver and lime from the supplied artwork. */
+:root { --bg:#f1f3f2; --bg-elev:#fff; --bg-sunk:#e7ebe8; --bg-tint:#f7f9f6; --line:#dce2dc; --line-strong:#b6c1b4; --brand:#c5f044; --brand-ink:#38561a; --brand-soft:#e9f3d5; --grad-brand:linear-gradient(125deg,#d6ff62,#b5e334); --grad-hero:radial-gradient(ellipse at 100% 0%,#28351c,transparent 62%),linear-gradient(135deg,#080b09,#151b17); --shadow-1:0 4px 20px #18201806; }
+[data-scheme='dark'],.runner,.sheet-dark { --bg:#0b0e0c; --bg-elev:#151a17; --bg-sunk:#202721; --bg-tint:#111612; --line:#303a31; --line-strong:#4b5b45; --brand:#c5f044; --brand-ink:#d6ff62; --brand-soft:#29371b; }
+.brand-mark { flex-shrink:0; object-fit:contain; border-radius:0; background:transparent; }
+.brand-logo { display:block; width:220px; max-width:100%; height:auto; object-fit:contain; }
+.hero-brand { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; position:relative; }
+.hero-brand .brand-logo { width:188px; border-radius:8px; }
+.hero-brand > span { color:#b7c2af; font-size:9px; letter-spacing:.17em; font-weight:700; text-align:right; }
+.btn { border-radius:14px; }
+.btn-primary,.hero .btn-hero { background:var(--grad-brand); border-color:#c5f044; }
+.card,.tile,.device-panel,.ex-card { box-shadow:var(--shadow-1); }
+.card,.list,.tile,.device-panel { border-radius:20px; }
+.athlete-app .hero { overflow:hidden; border-bottom:1px solid #c5f04424; }
+.today-card { background:linear-gradient(120deg,#ffffff0b,#ffffff03); border-color:#ffffff24; }
+.athlete-app .today-card { border-radius:20px; }
+.hero .btn-hero { border-radius:14px; }
+.input { border-radius:12px; }
+.section-title { font-size:19px; }
+.auth-login { background:#080b09; background-image:radial-gradient(ellipse at 0% 45%,#22301b80,transparent 60%); }
+.auth-login .auth-brand { margin-bottom:12px; }
+.auth-login .brand-logo { width:280px; border-radius:12px; }
+.auth-eyebrow { display:block; color:#c5f044; font-size:10px; font-weight:800; letter-spacing:.16em; margin-bottom:14px; }
+.auth-login .auth-title { max-width:620px; font-size:clamp(38px,7vw,68px); line-height:1.06; font-weight:700; }
+.auth-login .auth-title em { display:block; }
+.auth-description { max-width:430px; margin-top:20px; color:#b8c1b8; font-size:15px; line-height:1.8; }
+.auth-login .auth-features { margin-top:24px; gap:10px; }
+.auth-login .count-chip { border:1px solid #ffffff20; background:#ffffff05; color:#d0d8cc; padding:8px 10px; }
+.auth-login .auth-card { border:1px solid var(--line); background:var(--bg-elev); border-radius:24px; padding:28px; gap:20px; }
+.login-heading .auth-eyebrow { color:var(--brand-ink); margin-bottom:10px; }
+.login-heading h2 { font-size:26px; line-height:1.2; letter-spacing:-.045em; max-width:300px; }
+.login-heading p { color:var(--text-3); font-size:13px; margin-top:12px; }
+.auth-login .auth-foot { color:#aab6a7; font-size:11px; line-height:1.7; opacity:1; }
+.auth-login .input { min-height:54px; background:var(--bg-tint); }
+.auth-login .btn { min-height:54px; }
+@media (min-width:900px) {
+ .auth-login { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(340px,.8fr); grid-template-rows:auto 1fr auto; column-gap:clamp(40px,7vw,120px); padding:60px max(48px,calc((100vw - 1200px)/2)); align-items:center; }
+ .auth-login .auth-brand { grid-column:1; }
+ .auth-login .auth-hero { grid-column:1; grid-row:2; margin:48px 0; }
+ .auth-login .auth-card { grid-column:2; grid-row:1 / 4; padding:36px; width:100%; max-width:460px; justify-self:end; }
+ .auth-login .auth-foot { grid-column:1; grid-row:3; text-align:left; margin:0; }
+ .athlete-app .desktop-brand { padding:30px 22px; }
+ .desktop-brand .brand-logo { width:188px; }
+ .desktop-brand small { line-height:1.7; font-size:8px; }
+ .athlete-app .tab.active { background:var(--grad-brand); }
+ .dashboard-page > .section { border-radius:20px; }
+}
+@media (max-width:899px) {
+ .auth-login { max-width:none; padding-top:calc(var(--safe-t) + 24px); }
+ .auth-login > * { width:100%; max-width:480px; margin-left:auto; margin-right:auto; }
+ .auth-login .auth-hero { margin-top:24px; margin-bottom:28px; }
+ .auth-login .brand-logo { width:236px; }
+ .athlete-app .tabbar { box-shadow:0 8px 36px #00000018; border-radius:22px; backdrop-filter:blur(18px); }
+ .athlete-app .tab.active .tab-icon { background:var(--brand); color:#1a2711; }
+ .athlete-app .hero { padding-top:calc(var(--safe-t) + 22px); }
+}
+@media (max-width:380px) {
+ .hero-brand .brand-logo { width:150px; }
+ .hero-brand > span { font-size:8px; max-width:90px; }
+ .auth-login .auth-card { padding:22px; }
+ .auth-login .auth-title { font-size:36px; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ .tile,.ex-card { transition:border-color .18s,box-shadow .18s; }
+ .tile:hover,.ex-card:hover { border-color:var(--line-strong); box-shadow:0 8px 28px #1820180b; }
+}
+
+/* Transparent artwork must never acquire a CSS tile or shadow. */
+.auth-logo { background:transparent; border-radius:0; box-shadow:none; }

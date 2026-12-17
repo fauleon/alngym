@@ -8,6 +8,7 @@ import { ExerciseFigure } from '../../components/Figure'
 import { StatusBadge } from '../../components/status'
 import { restSeconds, setsTarget } from '../../components/training'
 import { CardioPanel } from './Cardio'
+import { ExecutionAdjustmentForm } from '../../components/Guidance'
 import { HoldHelper } from './HoldHelper'
 import { setText } from '../week/Evolution'
 import { enqueue, useQueued } from '../../lib/queue'
@@ -103,6 +104,15 @@ export function ItemPanel({ session, item, index, count, nextItem, onSession, on
   useEffect(() => setSide(nextSide), [nextSide, item.id])
 
   const decision = blocked ?? item.decision
+  const [ackLocal, setAckLocal] = useState<string | null>(null)
+  const acked = ackLocal === item.id || !!(item.decision_at_start as { acked?: boolean } | undefined)?.acked || !!t.limit_ack
+  const needsAck = !!decision.requires_ack && !acked
+  const acknowledge = () => {
+    haptic('tap')
+    setAckLocal(item.id)
+    // Registra a ciência no servidor; sem conexão, vale a confirmação local.
+    post(`/p/${pid}/sessions/${session.id}/items/${item.id}/start`, { ack_limit: true }).catch(() => undefined)
+  }
   // Vale a decisão de agora: um item travado ao abrir o treino pode ser liberado no meio dele.
   const isBlocked = !!blocked || (!decision.can_start && item.status !== 'done' && item.status !== 'partial')
   const finished = item.status === 'done' || item.status === 'partial' || item.status === 'skipped'
@@ -206,7 +216,7 @@ export function ItemPanel({ session, item, index, count, nextItem, onSession, on
         <h1 className="runner-title">{v.name}</h1>
         <div className="row-wrap">
           {v.alias && <span className="faint">{v.alias}</span>}
-          <StatusBadge state={decision.state} />
+          <StatusBadge state={decision.state} label={decision.state === 'yellow' && decision.can_start ? 'Com precaução' : undefined} />
           {item.added && <span className="pill pill-dark">adicionado</span>}
         </div>
       </div>
@@ -221,6 +231,7 @@ export function ItemPanel({ session, item, index, count, nextItem, onSession, on
           {decision.detail && decision.detail !== decision.label && <p className="small">{decision.detail}</p>}
           {decision.source_label && <p className="small faint-dark">{decision.source_label}</p>}
           {item.sets.length > 0 && <p className="small">As séries já feitas continuam registradas.</p>}
+          {!blocked && decision.reason_code === 'PRECAUTION_CONFIRMATION_REQUIRED' && !closed && <ExecutionAdjustmentForm decision={decision} />}
           {!closed && (
             <div className="stack-sm">
               <Button variant="secondary" block icon={<Repeat size={18} aria-hidden />} onClick={onReplace}>
@@ -239,6 +250,25 @@ export function ItemPanel({ session, item, index, count, nextItem, onSession, on
           )}
         </div>
       ) : (
+        needsAck && !finished && !closed ? (
+          <div className="warn-panel" role="alert">
+            <div className="row-wrap">
+              <TriangleAlert size={18} aria-hidden />
+              <strong>Fazer com precaução</strong>
+            </div>
+            {decision.limit && <p>{decision.limit}</p>}
+            {decision.detail && <p className="small">{decision.detail}</p>}
+            {decision.source_label && <p className="small faint">{decision.source_label}</p>}
+            <div className="stack-sm">
+              <Button block onClick={acknowledge}>
+                Entendi o limite
+              </Button>
+              <Button variant="secondary" block icon={<Repeat size={18} aria-hidden />} onClick={onReplace}>
+                Trocar por alternativa
+              </Button>
+            </div>
+          </div>
+        ) : (
         <>
           {decision.state === 'yellow' && !finished && (
             <div className="warn-panel">
@@ -246,6 +276,7 @@ export function ItemPanel({ session, item, index, count, nextItem, onSession, on
                 <TriangleAlert size={18} aria-hidden />
                 <strong>{decision.label}</strong>
               </div>
+              {decision.limit && <p className="small">{decision.limit}</p>}
               <p className="small">{decision.detail}</p>
             </div>
           )}
@@ -281,6 +312,7 @@ export function ItemPanel({ session, item, index, count, nextItem, onSession, on
             </div>
           )}
         </>
+        )
       )}
 
       {all.length > 0 && (
@@ -327,7 +359,7 @@ export function ItemPanel({ session, item, index, count, nextItem, onSession, on
       )}
 
       {/* dock: tudo que se toca durante a série fica embaixo, ao alcance do polegar */}
-      {!finished && !isBlocked && !closed && kind !== 'duration' && (
+      {!finished && !isBlocked && !needsAck && !closed && kind !== 'duration' && (
         <div className="runner-dock">
           {kind === 'hold' && (
             <div className="hold-zone">

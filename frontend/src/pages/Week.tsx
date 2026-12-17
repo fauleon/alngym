@@ -46,6 +46,7 @@ export default function Week() {
         />
       </div>
       <Page>
+        {!base && <Link className="btn btn-primary" to="/meus-treinos">Novo treino / Meus treinos</Link>}
         {tab === 'plano' && <PlanTab />}
         <Suspense fallback={<LoadingBlock />}>
           {tab === 'historico' && <History />}
@@ -101,6 +102,7 @@ function PlanTab() {
           <strong>
             {fmtDayShort(w.start)} – {fmtDayShort(w.end)}
           </strong>
+          {w.program && <span className="faint">Semana {w.program.week} de {w.program.of}</span>}
           {isCurrent ? (
             <span className="faint">esta semana</span>
           ) : (
@@ -173,7 +175,7 @@ function DayView({ day, week }: { day: WeekDay; week: WeekT }) {
           {label} <span className="faint">· {fmtDayLong(day.date).split(', ')[1]}</span>
         </>
       }
-      action={day.items.length ? <Pill tone={day.status === 'done' ? 'green' : day.status === 'partial' ? 'yellow' : day.status === 'missed' ? 'red' : 'neutral'}>{dayStatusText(day)}</Pill> : undefined}
+      action={day.items.length ? <Pill tone={day.status === 'done' || day.status === 'done_home' ? 'green' : day.status === 'partial' ? 'yellow' : 'neutral'}>{dayStatusText(day)}</Pill> : undefined}
     >
       {day.items.length === 0 ? (
         <Empty icon={<Eye size={24} />} title="Dia de descanso" text="Nada previsto na ficha para este dia." />
@@ -181,6 +183,8 @@ function DayView({ day, week }: { day: WeekDay; week: WeekT }) {
         <>
           {day.focus && <p className="day-focus">{day.focus}</p>}
           {day.note && <p className="muted">{day.note}</p>}
+          {day.override?.kind === 'moved' && day.override.moved_to && <p className="muted">Movido para {fmtDayLong(day.override.moved_to)}.</p>}
+          {day.override?.kind === 'home' && <p className="muted">Treino em casa neste dia.</p>}
           {day.cardio && (
             <div className="cardio-line">
               <Bike size={18} aria-hidden />
@@ -246,7 +250,7 @@ function WeekTable({ week }: { week: WeekT }) {
             </span>
             <span className="wtable-focus">{d.items.length ? d.focus || 'Treino' : 'Descanso'}</span>
             {d.is_today && <Pill tone="brand">Hoje</Pill>}
-            {!d.is_today && d.items.length > 0 && d.status !== 'planned' && <Pill tone={d.status === 'done' ? 'green' : d.status === 'partial' ? 'yellow' : d.status === 'missed' ? 'red' : 'neutral'}>{dayStatusText(d).replace('treino ', '')}</Pill>}
+            {!d.is_today && d.items.length > 0 && d.status !== 'planned' && <Pill tone={d.status === 'done' || d.status === 'done_home' ? 'green' : d.status === 'partial' ? 'yellow' : 'neutral'}>{dayStatusText(d).replace('treino ', '')}</Pill>}
           </div>
           {d.items.map((it) => (
             <Link key={it.id} className="wtable-row" role="row" to={`${base}/exercicio/${it.variant.id}`} viewTransition aria-label={`${it.variant.name}: ${it.dose.text}${it.dose.rest_text ? `, descanso ${it.dose.rest_text}` : ''}. ${it.decision.label}`}>

@@ -1,0 +1,688 @@
+{
+ "versao_catalogo": "2026-12-16",
+ "situacao": "aguardando_confirmacao",
+ "perfil_alvo": [
+  "lombar_pos_cirurgia_endoscopica_6_a_12_meses",
+  "hernia_ou_protrusao_lombar",
+  "dor_anterior_nos_dois_joelhos"
+ ],
+ "bike": {
+  "min": 20,
+  "max": 30,
+  "antes_min": 8,
+  "esforco_max": 4
+ },
+ "semanas": [
+  {
+   "semana": 1,
+   "series_max": 2,
+   "esforco_max": 5,
+   "bike_min": 20
+  },
+  {
+   "semana": 2,
+   "series_max": null,
+   "esforco_max": 6,
+   "bike_min": 25
+  },
+  {
+   "semana": 3,
+   "series_max": null,
+   "esforco_max": 6,
+   "bike_min": 25
+  },
+  {
+   "semana": 4,
+   "series_max": null,
+   "esforco_max": 7,
+   "bike_min": 30
+  }
+ ],
+ "modelos": [
+  {
+   "slug": "coluna-joelhos-6d",
+   "nome": "Coluna e joelhos, 6 dias",
+   "dias": [
+    {
+     "dia_semana": 1,
+     "titulo": "Peito e tríceps",
+     "itens": [
+      {
+       "exercicio_id": "supino_maquina",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 90,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "supino_inclinado_maquina",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 90
+      },
+      {
+       "exercicio_id": "crucifixo_maquina",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60
+      },
+      {
+       "exercicio_id": "triceps_corda",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "triceps_maquina",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60
+      },
+      {
+       "exercicio_id": "bird_dog",
+       "bloco": "coluna",
+       "series": 3,
+       "reps": [
+        5,
+        5
+       ],
+       "seg": [
+        8,
+        8
+       ],
+       "por_lado": true,
+       "descanso_s": 30,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "ponte_gluteo",
+       "bloco": "coluna",
+       "series": 3,
+       "reps": [
+        12,
+        12
+       ],
+       "descanso_s": 60
+      }
+     ]
+    },
+    {
+     "dia_semana": 2,
+     "titulo": "Costas e bíceps",
+     "itens": [
+      {
+       "exercicio_id": "puxada_frontal",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 90,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "remada_peito_apoiado",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 90,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "crucifixo_inverso_maquina",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60
+      },
+      {
+       "exercicio_id": "rosca_scott_maquina",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 60
+      },
+      {
+       "exercicio_id": "rosca_martelo_sentado",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 60
+      },
+      {
+       "exercicio_id": "dead_bug",
+       "bloco": "coluna",
+       "series": 3,
+       "reps": [
+        6,
+        6
+       ],
+       "por_lado": true,
+       "descanso_s": 45,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "prancha_lateral_joelhos",
+       "bloco": "coluna",
+       "series": 3,
+       "seg": [
+        10,
+        20
+       ],
+       "por_lado": true,
+       "descanso_s": 30
+      }
+     ]
+    },
+    {
+     "dia_semana": 3,
+     "titulo": "Pernas A (quadril e parte de trás da coxa)",
+     "itens": [
+      {
+       "exercicio_id": "ponte_gluteo",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        12,
+        12
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "cadeira_flexora",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 90
+      },
+      {
+       "exercicio_id": "leg_press_curto",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 120
+      },
+      {
+       "exercicio_id": "cadeira_abdutora",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "panturrilha_sentado",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60
+      },
+      {
+       "exercicio_id": "bird_dog",
+       "bloco": "coluna",
+       "series": 3,
+       "reps": [
+        5,
+        5
+       ],
+       "seg": [
+        8,
+        8
+       ],
+       "por_lado": true,
+       "descanso_s": 30,
+       "essencial": true
+      }
+     ]
+    },
+    {
+     "dia_semana": 4,
+     "titulo": "Ombros e dia da coluna",
+     "itens": [
+      {
+       "exercicio_id": "elevacao_lateral_sentado",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "face_pull",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "desenvolvimento_maquina",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        10,
+        12
+       ],
+       "descanso_s": 90
+      },
+      {
+       "exercicio_id": "rotacao_externa",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        15,
+        15
+       ],
+       "por_lado": true,
+       "descanso_s": 45
+      },
+      {
+       "exercicio_id": "curl_up_mcgill",
+       "bloco": "coluna",
+       "series": 3,
+       "reps": [
+        5,
+        5
+       ],
+       "seg": [
+        8,
+        8
+       ],
+       "por_lado": true,
+       "descanso_s": 30
+      },
+      {
+       "exercicio_id": "prancha_lateral_joelhos",
+       "bloco": "coluna",
+       "series": 3,
+       "seg": [
+        10,
+        20
+       ],
+       "por_lado": true,
+       "descanso_s": 30,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "bird_dog",
+       "bloco": "coluna",
+       "series": 3,
+       "reps": [
+        5,
+        5
+       ],
+       "seg": [
+        8,
+        8
+       ],
+       "por_lado": true,
+       "descanso_s": 30
+      },
+      {
+       "exercicio_id": "pallof_press",
+       "bloco": "coluna",
+       "series": 2,
+       "reps": [
+        8,
+        10
+       ],
+       "por_lado": true,
+       "descanso_s": 45
+      }
+     ]
+    },
+    {
+     "dia_semana": 5,
+     "titulo": "Pernas B (joelho e quadril)",
+     "itens": [
+      {
+       "exercicio_id": "extensora_isometrica_60",
+       "bloco": "forca",
+       "series": 4,
+       "seg": [
+        30,
+        45
+       ],
+       "descanso_s": 90,
+       "nota": "Nas semanas 3 e 4, trocar por extensora_90_45 (3 x 10 a 12, descanso 90 s) se a dor ficou até 3 nos dois treinos anteriores de Pernas B."
+      },
+      {
+       "exercicio_id": "sentar_levantar_alto",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        8,
+        10
+       ],
+       "descanso_s": 90
+      },
+      {
+       "exercicio_id": "cadeira_abdutora",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "cadeira_flexora",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60
+      },
+      {
+       "exercicio_id": "cadeira_adutora",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60
+      },
+      {
+       "exercicio_id": "panturrilha_sentado",
+       "bloco": "forca",
+       "series": 3,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "dead_bug",
+       "bloco": "coluna",
+       "series": 3,
+       "reps": [
+        6,
+        6
+       ],
+       "por_lado": true,
+       "descanso_s": 45,
+       "essencial": true
+      }
+     ]
+    },
+    {
+     "dia_semana": 6,
+     "titulo": "Corpo todo leve e mobilidade",
+     "itens": [
+      {
+       "exercicio_id": "supino_maquina",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "remada_peito_apoiado",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        12,
+        15
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "ponte_gluteo",
+       "bloco": "forca",
+       "series": 2,
+       "reps": [
+        12,
+        12
+       ],
+       "descanso_s": 60,
+       "essencial": true
+      },
+      {
+       "exercicio_id": "prancha_lateral_joelhos",
+       "bloco": "coluna",
+       "series": 2,
+       "seg": [
+        10,
+        20
+       ],
+       "por_lado": true,
+       "descanso_s": 30
+      },
+      {
+       "exercicio_id": "bird_dog",
+       "bloco": "coluna",
+       "series": 2,
+       "reps": [
+        5,
+        5
+       ],
+       "seg": [
+        8,
+        8
+       ],
+       "por_lado": true,
+       "descanso_s": 30
+      },
+      {
+       "exercicio_id": "gato_camelo",
+       "bloco": "mobilidade",
+       "series": 1,
+       "reps": [
+        8,
+        8
+       ],
+       "descanso_s": 0
+      },
+      {
+       "exercicio_id": "along_flexor_quadril",
+       "bloco": "mobilidade",
+       "series": 2,
+       "seg": [
+        30,
+        30
+       ],
+       "por_lado": true,
+       "descanso_s": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "coluna-joelhos-5d",
+   "nome": "Coluna e joelhos, 5 dias",
+   "baseado_em": "coluna-joelhos-6d",
+   "usar_dias": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "remover": {
+    "4": [
+     "rotacao_externa",
+     "pallof_press"
+    ]
+   },
+   "acrescentar_no_inicio": {
+    "4": [
+     {
+      "exercicio_id": "supino_maquina",
+      "bloco": "forca",
+      "series": 2,
+      "reps": [
+       12,
+       15
+      ],
+      "descanso_s": 60
+     },
+     {
+      "exercicio_id": "remada_peito_apoiado",
+      "bloco": "forca",
+      "series": 2,
+      "reps": [
+       12,
+       15
+      ],
+      "descanso_s": 60
+     }
+    ]
+   }
+  },
+  {
+   "slug": "coluna-joelhos-casa",
+   "nome": "Em casa",
+   "local": "casa",
+   "bike_opcional": true,
+   "itens": [
+    {
+     "exercicio_id": "gato_camelo",
+     "bloco": "mobilidade",
+     "series": 1,
+     "reps": [
+      8,
+      8
+     ],
+     "descanso_s": 0
+    },
+    {
+     "exercicio_id": "bird_dog",
+     "bloco": "coluna",
+     "series": 3,
+     "reps": [
+      5,
+      5
+     ],
+     "seg": [
+      8,
+      8
+     ],
+     "por_lado": true,
+     "descanso_s": 30,
+     "essencial": true
+    },
+    {
+     "exercicio_id": "ponte_gluteo",
+     "bloco": "forca",
+     "series": 3,
+     "reps": [
+      12,
+      12
+     ],
+     "descanso_s": 45,
+     "essencial": true
+    },
+    {
+     "exercicio_id": "dead_bug",
+     "bloco": "coluna",
+     "series": 3,
+     "reps": [
+      6,
+      6
+     ],
+     "por_lado": true,
+     "descanso_s": 30,
+     "essencial": true
+    },
+    {
+     "exercicio_id": "prancha_lateral_joelhos",
+     "bloco": "coluna",
+     "series": 2,
+     "seg": [
+      10,
+      20
+     ],
+     "por_lado": true,
+     "descanso_s": 30
+    },
+    {
+     "exercicio_id": "abducao_deitado",
+     "bloco": "forca",
+     "series": 2,
+     "reps": [
+      12,
+      15
+     ],
+     "por_lado": true,
+     "descanso_s": 30
+    },
+    {
+     "exercicio_id": "flexao_inclinada",
+     "bloco": "forca",
+     "series": 2,
+     "reps": [
+      8,
+      12
+     ],
+     "descanso_s": 60
+    }
+   ]
+  }
+ ]
+}

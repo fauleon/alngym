@@ -14,6 +14,7 @@ const FirstAccess = lazy(() => import('./pages/auth/FirstAccess'))
 const Recover = lazy(() => import('./pages/auth/Recover'))
 const Onboarding = lazy(() => import('./pages/auth/Onboarding'))
 const InviteAccept = lazy(() => import('./pages/auth/InviteAccept'))
+const Workouts = lazy(() => import('./pages/Workouts'))
 const Week = lazy(() => import('./pages/Week'))
 const Exercise = lazy(() => import('./pages/Exercise'))
 const Runner = lazy(() => import('./pages/Runner'))
@@ -60,6 +61,7 @@ export default function App() {
                 <Route element={<AthleteShell />}>
                   <Route index element={<Today />} />
                   <Route path="semana" element={<Week />} />
+                  <Route path="meus-treinos" element={<Workouts />} />
                   <Route path="exercicio/:vid" element={<Exercise />} />
                   <Route path="historico/:sid" element={<SessionDetail />} />
                   <Route path="saude" element={<Health />} />

@@ -118,6 +118,9 @@ export function RestLayer() {
       ) : (
         <>
           <div className="rest-actions">
+            {[60, 90, 120].map(seconds => <Button key={seconds} variant="secondary" size="sm" onClick={() => t.start(seconds, t.data.label, t.data.sid, t.data.next)}>{seconds} s</Button>)}
+          </div>
+          <div className="rest-actions">
             <Button variant="secondary" size="lg" onClick={() => t.add(-15)} aria-label="Menos 15 segundos">
               −15 s
             </Button>

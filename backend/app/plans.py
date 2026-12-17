@@ -14,6 +14,7 @@ from .models import ExerciseVariant, Plan, PlanDay, PlanItem, PlanVersion, User
 DOSE_FIELDS = [
     "sets_min", "sets_max", "reps_min", "reps_max", "per_side", "hold_s", "duration_min_s", "duration_max_s",
     "rest_s_min", "rest_s_max", "load_kg", "load_note", "warmup_s", "optional", "notes",
+    "block", "essential", "effort_max", "hold_s_max", "limit_ack",
 ]
 
 
@@ -102,6 +103,8 @@ def copy_version(
         source=source,
         note=note,
         published_at=utcnow() if status == "published" else None,
+        program=src.program if src is not None else None,
+        origin_template=src.origin_template if src is not None else None,
     )
     db.add(v)
     db.flush()
@@ -159,12 +162,16 @@ def dose_text(item: PlanItem, variant: ExerciseVariant) -> str:
     sets = _range(item.sets_min, item.sets_max)
     reps = _range(item.reps_min, item.reps_max)
     side = f" por {variant.side_label or 'lado'}" if item.per_side else ""
+    hold = _range(item.hold_s, item.hold_s_max, " s") if item.hold_s else None
+    if hold and (not reps or (item.reps_min in (None, 1) and item.reps_max in (None, 1))):
+        # Prancha e isometria: "3 × 10–20 s por lado"
+        return f"{sets} × {hold}{side}" if sets else f"{hold}{side}"
     if sets and reps:
         text = f"{sets} × {reps}{side}"
     else:
         text = (reps or sets or "") + side
-    if item.hold_s:
-        text += f" · {item.hold_s} s"
+    if hold:
+        text += f", segurando {hold}"
     return text
 
 
@@ -193,6 +200,11 @@ def dose_dict(item: PlanItem, variant: ExerciseVariant) -> dict:
         "load_kg": to_float(item.load_kg),
         "load_note": item.load_note,
         "warmup_s": item.warmup_s,
+        "hold_s_max": item.hold_s_max,
+        "block": item.block,
+        "essential": bool(item.essential),
+        "effort_max": item.effort_max,
+        "limit_ack": bool(item.limit_ack),
         "text": dose_text(item, variant),
         "rest_text": rest_text(item),
     }

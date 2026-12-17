@@ -1,65 +1,35 @@
-// Gera ícones, favicon e telas de abertura do iOS a partir da marca (src/components/Logo.tsx).
-// Uso: node scripts/gen-assets.mjs
+// Reproduce brand assets from the supplied artwork. Run: npm run assets.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public')
-
-const grad = `<linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#18230f"/><stop offset="0.55" stop-color="#111914"/><stop offset="1" stop-color="#26351a"/>
-</linearGradient>`
-const glyph = `<path d="M28 76 L50 22 L72 76" fill="none" stroke="#d6ff62" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="34" y1="58" x2="66" y2="58" stroke="#d6ff62" stroke-width="6" stroke-linecap="round"/>
-<rect x="24" y="49" width="9" height="18" rx="3" fill="#d6ff62"/>
-<rect x="67" y="49" width="9" height="18" rx="3" fill="#d6ff62"/>`
-
-/** rx: cantos arredondados (favicon/ícone comum); 0 para ícone que o sistema recorta. */
-const logo = (rx) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>${grad}</defs><rect width="100" height="100" rx="${rx}" fill="url(#g)"/>${glyph}</svg>`
-
-const splash = (w, h) => {
-  const s = Math.round(Math.min(w, h) * 0.26)
-  const x = Math.round((w - s) / 2)
-  const y = Math.round((h - s) / 2 - h * 0.04)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0" stop-color="#090b0c"/><stop offset="0.55" stop-color="#151a1b"/><stop offset="1" stop-color="#18230f"/>
-    </linearGradient>
-    <radialGradient id="glow1" cx="1" cy="0" r="0.75"><stop offset="0" stop-color="#26351a" stop-opacity="0.32"/><stop offset="1" stop-color="#26351a" stop-opacity="0"/></radialGradient>
-    <radialGradient id="glow2" cx="0" cy="1" r="0.7"><stop offset="0" stop-color="#d6ff62" stop-opacity="0.55"/><stop offset="1" stop-color="#d6ff62" stop-opacity="0"/></radialGradient>
-    ${grad}
-  </defs>
-  <rect width="${w}" height="${h}" fill="url(#bg)"/>
-  <rect width="${w}" height="${h}" fill="url(#glow1)"/>
-  <rect width="${w}" height="${h}" fill="url(#glow2)"/>
-  <g transform="translate(${x} ${y}) scale(${s / 100})"><rect width="100" height="100" rx="24" fill="url(#g)"/>${glyph}</g>
-</svg>`
+const project = join(dirname(fileURLToPath(import.meta.url)), '..')
+const root = join(project, 'public')
+const source = join(project, 'assets', 'brand')
+for (const dir of ['brand', 'icons', 'splash']) await mkdir(join(root, dir), { recursive: true })
+const mark = await sharp(join(source, 'mark-transparent.png')).resize(1024).png().toBuffer()
+const wordmark = await sharp(join(source, 'logo-transparent.png')).resize(1240).webp({ quality: 90, alphaQuality: 100 }).toBuffer()
+await writeFile(join(root, 'brand/logo-v2.webp'), wordmark)
+await sharp(mark).resize(512).webp({ quality: 90 }).toFile(join(root, 'brand/mark-v2.webp'))
+async function icon(size, file, scale = 1, background = { r: 0, g: 0, b: 0, alpha: 0 }) {
+  const art = await sharp(mark).resize(Math.round(size * scale)).png().toBuffer()
+  await sharp({ create: { width: size, height: size, channels: 4, background } })
+    .composite([{ input: art, gravity: 'centre' }]).png().toFile(join(root, file))
 }
-
-async function png(svg, size, file) {
-  const out = join(root, file)
-  await mkdir(dirname(out), { recursive: true })
-  await sharp(Buffer.from(svg), { density: 600 }).resize(size, size).png({ compressionLevel: 9 }).toFile(out)
-  console.log('ok', file)
+await icon(192, 'icons/icon-192-v2.png')
+await icon(512, 'icons/icon-512-v2.png')
+// Keep the artwork within the maskable icon safe circle.
+await icon(512, 'icons/maskable-512-v2.png', .72, '#f1f3f2')
+await icon(180, 'apple-touch-icon-v2.png', 1, '#f1f3f2')
+await icon(48, 'favicon-v2.png', .94)
+const favicon = await sharp(mark).resize(96).png().toBuffer()
+await writeFile(join(root, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><image width="96" height="96" href="data:image/png;base64,${favicon.toString('base64')}"/></svg>`)
+for (const size of ['1320x2868', '1206x2622', '1290x2796', '1179x2556', '1170x2532', '1284x2778', '1125x2436', '1242x2688', '828x1792', '750x1334']) {
+  const [width, height] = size.split('x').map(Number)
+  const art = await sharp(mark).resize(Math.round(width * .46)).png().toBuffer()
+  await sharp({ create: { width, height, channels: 3, background: '#f1f3f2' } })
+    .composite([{ input: art, gravity: 'centre' }]).png({ compressionLevel: 9 }).toFile(join(root, 'splash', `${size}.png`))
 }
-
-await mkdir(root, { recursive: true })
-await writeFile(join(root, 'favicon.svg'), logo(24))
-await png(logo(24), 192, 'icons/icon-192.png')
-await png(logo(24), 512, 'icons/icon-512.png')
-await png(logo(0), 512, 'icons/maskable-512.png')
-await png(logo(0), 180, 'apple-touch-icon.png')
-
-const sizes = ['1320x2868', '1206x2622', '1290x2796', '1179x2556', '1170x2532', '1284x2778', '1125x2436', '1242x2688', '828x1792', '750x1334']
-for (const sz of sizes) {
-  const [w, h] = sz.split('x').map(Number)
-  const out = join(root, 'splash', `${sz}.png`)
-  await mkdir(dirname(out), { recursive: true })
-  await sharp(Buffer.from(splash(w, h))).png({ compressionLevel: 9, palette: true, quality: 90 }).toFile(out)
-  console.log('ok', `splash/${sz}.png`)
-}
-
 await writeFile(join(root, 'robots.txt'), 'User-agent: *\nDisallow: /\n')
-console.log('ok robots.txt')
+console.log('Brand assets, installation icons and iOS splash screens generated.')

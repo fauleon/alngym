@@ -24,3 +24,5 @@ Progressão sugerida entra como rascunho para o responsável. Se aceita, publica
 ## Indicadores de produto
 
 Tempo para localizar o primeiro exercício, taxa de reconhecimento do aparelho, proporção de usuários que compreendem a diferença entre cautela e suspensão, completude do retorno no dia seguinte e falhas de registro. Avaliar segurança pelo número de tentativas de início bloqueadas corretamente e por revisão de incidentes. Evitar metas de carga crescente, sequências obrigatórias ou redução de dor prometida.
+
+Ao publicar, distinguir itens amarelos com cuidado resolvido, que podem iniciar, dos amarelos com autorização pendente. Exibir os sete dias na prévia e testar se pelo menos um item autorizado de cada dia pode ser iniciado quando houver atividade prevista. Alterar a distribuição da força requer escolher a frequência e conferir o volume semanal antes de salvar.

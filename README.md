@@ -87,7 +87,7 @@ python -m app.cli seed-demo
 
 `reset-password` imprime uma senha temporária, exige troca e revoga as sessões existentes. `unlock` remove bloqueio por tentativas. `seed-demo` destina-se exclusivamente a homologação. Não copie senhas temporárias para tickets ou logs públicos.
 
-As tabelas são criadas na inicialização (`create_all`). Isso não altera colunas de bancos existentes. Mudanças futuras no esquema precisam de migrações versionadas e backup antes do deploy.
+O esquema é versionado com Alembic (`backend/app/migrations`). Na inicialização, `run_migrations` marca um banco antigo como `0001` e aplica as revisões pendentes. As migrações são só aditivas e idempotentes. Faça backup antes de todo deploy que traga revisão nova.
 
 ## Backup e restauração
 

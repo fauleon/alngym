@@ -132,8 +132,10 @@ def library(access: Access = Depends(get_access), db: Session = Depends(get_db))
     in_plan = {i.variant_id for i in version_items(db, version.id)} if version else set()
     out = []
     for v in sorted(variants.values(), key=lambda x: x.name):
+        if v.active is False and v.id not in in_plan:
+            continue
         d = decide(ctx, v)
-        out.append({**variant_brief(v), "in_plan": v.id in in_plan, "decision": {"state": d.state, "label": d.label, "reason_code": d.reason_code}})
+        out.append({**variant_brief(v), "in_plan": v.id in in_plan, "decision": {"state": d.state, "label": d.label, "reason_code": d.reason_code, "limit": d.limit, "requires_ack": d.requires_ack, "sources": d.sources}})
     return out
 
 
@@ -149,6 +151,8 @@ def variant_detail(vid: str, on: date | None = None, access: Access = Depends(ge
     on = on or ctx.today
     plan = get_plan(db, pid)
     version = effective_version(db, plan.id, on) if plan else None
+    from .workouts import scheduled_version
+    version = scheduled_version(db, pid, on, version)
     items = [i for i in version_items(db, version.id) if i.variant_id == vid] if version else []
     item = next((i for i in items if i.weekday == on.weekday()), items[0] if items else None)
     decision = decide(ctx, v, item)
@@ -206,10 +210,12 @@ def variant_detail(vid: str, on: date | None = None, access: Access = Depends(ge
             }
         )
     alternatives = []
-    for alt_id in v.alternatives or []:
+    seen_alt: set[str] = set()
+    for alt_id in list(v.swaps or []) + list(v.alternatives or []):
         alt = variants.get(alt_id)
-        if alt is None:
+        if alt is None or alt_id in seen_alt or (alt.active is False and alt.owner_id is None):
             continue
+        seen_alt.add(alt_id)
         d = decide(ctx, alt)
         alternatives.append({**variant_brief(alt), "decision": d.as_dict()})
     plan_days = [{"weekday": i.weekday, "dose": dose_dict(i, v), "item_id": i.id, "optional": i.optional} for i in items]
@@ -226,9 +232,19 @@ def variant_detail(vid: str, on: date | None = None, access: Access = Depends(ge
         "links": links,
         "history": history,
         "alternatives": alternatives,
+        "evidence": _evidence_for(db, v),
         "suggestions": compute_suggestions(db, ctx, vid),
         "hold": hold_dict(ctx.hold),
     }
+
+
+def _evidence_for(db: Session, v: ExerciseVariant) -> list[dict]:
+    if not v.sources:
+        return []
+    from ..semaforo import evidence_brief, evidence_map
+
+    ev = evidence_map(db)
+    return [evidence_brief(ev[x]) for x in v.sources if x in ev]
 
 
 class CustomVariantIn(BaseModel):
@@ -293,6 +309,40 @@ class SessionCreateIn(BaseModel):
     client_key: str = Field(min_length=8, max_length=64)
     gym_id: str | None = None
     via: Literal["app", "wellhub", "mensalidade", "avulso"] | None = None
+    location: Literal["academia", "casa"] | None = None
+    short: bool = False  # "Tenho pouco tempo": só os itens ★ e a bicicleta
+
+
+def capped_target(item: PlanItem, variant: ExerciseVariant, program: dict | None, day_mode: str) -> dict:
+    """Dose do dia com os tetos da semana do programa e do modo do dia."""
+    t = {**dose_dict(item, variant), "optional": item.optional}
+    sets_cap = (program or {}).get("sets_max")
+    effort_cap = (program or {}).get("effort_max")
+    bike_cap = (program or {}).get("bike_min")
+    if day_mode == "leve":
+        sets_cap = min(sets_cap or 2, 2)
+        effort_cap = min(effort_cap or 5, 5)
+        bike_cap = 20
+    if variant.dose_kind == "duration":
+        if bike_cap and t.get("duration_max_s") and t["duration_max_s"] > bike_cap * 60:
+            t["duration_max_s"] = bike_cap * 60
+            t["duration_min_s"] = min(t.get("duration_min_s") or bike_cap * 60, bike_cap * 60)
+    elif sets_cap and t.get("sets_max") and t["sets_max"] > sets_cap:
+        t["sets_max"] = sets_cap
+        t["sets_min"] = min(t.get("sets_min") or sets_cap, sets_cap)
+    if effort_cap:
+        t["effort_max"] = min(t.get("effort_max") or effort_cap, effort_cap)
+    if t != {**dose_dict(item, variant), "optional": item.optional}:
+        from ..plans import _minutes, _range
+
+        if variant.dose_kind == "duration":
+            t["text"] = (_range(_minutes(t.get("duration_min_s")), _minutes(t.get("duration_max_s")), " min") or "") + (f" · {_minutes(item.warmup_s)} min antes" if item.warmup_s else "")
+        else:
+            sets = _range(t.get("sets_min"), t.get("sets_max"))
+            rest = t["text"].split(" × ", 1)[1] if " × " in t["text"] else t["text"]
+            t["text"] = f"{sets} × {rest}" if sets else t["text"]
+        t["capped"] = True
+    return t
 
 
 @router.post("/sessions")
@@ -328,11 +378,32 @@ def create_session(body: SessionCreateIn, access: Access = Depends(get_access), 
         raise api_error(409, "CHECKIN_REQUIRED", "Conte como você está hoje antes de começar.")
     plan = get_plan(db, pid)
     version = effective_version(db, plan.id, today) if plan else None
+    from .workouts import scheduled_version
+    version = scheduled_version(db, pid, today, version)
     if version is None:
         raise api_error(409, "NO_PLAN", "Sua ficha ainda não está disponível.")
     variants = variants_map(db, pid)
-    items = [i for i in version_items(db, version.id) if i.weekday == today.weekday() and i.variant_id in variants]
+    from ..models import DayOverride
+    from ..plan_rules import program_week
+    from ..views import home_items
+
+    ovr = db.scalar(select(DayOverride).where(DayOverride.patient_id == pid, DayOverride.local_date == today))
+    if ctx.day_mode == "parar":
+        raise api_error(409, "DIA_PARAR", "Sem treino hoje. Fale com o fisio ou o médico.")
+    location = body.location or ("casa" if ovr is not None and ovr.kind == "home" else "academia")
+    src_wd = today.weekday()
+    if ovr is not None and ovr.kind == "swap_in" and ovr.source_weekday is not None:
+        src_wd = ovr.source_weekday
+    if location == "casa":
+        _, items = home_items(db, ctx, variants, today.weekday())
+    else:
+        if ovr is not None and ovr.kind in ("moved", "skipped"):
+            raise api_error(409, "DIA_AJUSTADO", "Este dia foi marcado como movido ou não feito. Desfaça o ajuste para treinar.")
+        items = [i for i in version_items(db, version.id) if i.weekday == src_wd and i.variant_id in variants]
+    if body.short:
+        items = [i for i in items if i.essential or variants[i.variant_id].dose_kind == "duration"]
     decisions = {i.id: decide(ctx, variants[i.variant_id], i) for i in items}
+    program = program_week(version.program, today)
     if not any(d.can_start for d in decisions.values()):
         raise api_error(
             409,
@@ -346,7 +417,10 @@ def create_session(body: SessionCreateIn, access: Access = Depends(get_access), 
         local_date=today,
         timezone=patient.timezone,
         client_key=body.client_key,
-        gym_id=gym.id if gym else None,
+        gym_id=gym.id if gym and location == "academia" else None,
+        location=location,
+        short=body.short,
+        source_weekday=src_wd if src_wd != today.weekday() else None,
     )
     db.add(s)
     db.flush()
@@ -355,16 +429,16 @@ def create_session(body: SessionCreateIn, access: Access = Depends(get_access), 
         db.add(
             SessionItem(
                 session_id=s.id,
-                plan_item_id=it.id,
+                plan_item_id=it.id if location == "academia" else None,
                 item_key=it.item_key,
                 variant_id=it.variant_id,
                 position=pos,
-                target={**dose_dict(it, variants[it.variant_id]), "optional": it.optional},
+                target=capped_target(it, variants[it.variant_id], program, ctx.day_mode),
                 status="pending" if dec.can_start else "blocked",
                 decision=dec.as_dict(),
             )
         )
-    if gym is not None:
+    if gym is not None and location == "academia":
         already = db.scalar(
             select(GymVisit.id).where(GymVisit.patient_id == pid, GymVisit.gym_id == gym.id, GymVisit.local_date == today)
         )
@@ -480,8 +554,12 @@ def delete_session(sid: str, access: Access = Depends(get_access), db: Session =
     return {"ok": True}
 
 
+class StartIn(BaseModel):
+    ack_limit: bool = False
+
+
 @router.post("/sessions/{sid}/items/{iid}/start")
-def start_item(sid: str, iid: str, access: Access = Depends(get_access), db: Session = Depends(get_db)):
+def start_item(sid: str, iid: str, body: StartIn | None = None, access: Access = Depends(get_access), db: Session = Depends(get_db)):
     access.need_self()
     s = _own_session(db, access, sid)
     it = _own_item(db, s, iid)
@@ -498,6 +576,11 @@ def start_item(sid: str, iid: str, access: Access = Depends(get_access), db: Ses
             it.decision = dec.as_dict()
             db.commit()
         raise api_error(409, "ITEM_NOT_STARTABLE", dec.label, decision=dec.as_dict())
+    acked = bool(body and body.ack_limit) or bool(plan_item and plan_item.limit_ack) or bool((it.decision or {}).get("acked"))
+    if dec.requires_ack and not acked:
+        raise api_error(409, "AMARELO_PRECISA_CIENCIA", f"Fazer com precaução. {dec.limit or ''}".strip(), decision=dec.as_dict())
+    if dec.requires_ack:
+        it.decision = {**dec.as_dict(), "acked": True}
     for other in db.scalars(select(SessionItem).where(SessionItem.session_id == s.id, SessionItem.status == "active")).all():
         if other.id != it.id:
             other.status = "pending"
@@ -512,6 +595,31 @@ class AddItemIn(BaseModel):
     variant_id: str
     replaces_item_id: str | None = None
     reason: str | None = Field(None, max_length=200)
+    scope: Literal["today", "always"] = "today"  # "Só hoje" ou "Sempre"
+
+
+def swap_in_plan(db: Session, access: Access, plan_item_id: str, variant: ExerciseVariant) -> int | None:
+    """Troca "Sempre": publica uma versão nova da ficha com o exercício trocado."""
+    if not access.can()["edit_plan"]:
+        raise api_error(403, "SEM_PERMISSAO_FICHA", "A troca permanente é feita por quem edita a sua ficha.")
+    old_item = db.get(PlanItem, plan_item_id)
+    plan = get_plan(db, access.patient.id)
+    latest = latest_published(db, plan.id) if plan else None
+    if old_item is None or latest is None:
+        return None
+    today = local_today(access.patient.timezone)
+    v = copy_version(
+        db, latest, plan, number=latest.number + 1, status="published", author=access.actor, author_name=access.actor_label,
+        source="self" if access.is_self else "professional", base_number=latest.number, effective_from=today,
+        note=f"Troca durante o treino: {variant.name}.",
+    )
+    for it in version_items(db, v.id):
+        if it.item_key == old_item.item_key:
+            it.variant_id = variant.id
+            it.limit_ack = False
+    db.flush()
+    audit(db, access.actor, "plan_swap_always", patient_id=access.patient.id, ref_type="plan_version", ref_id=v.id, number=v.number)
+    return v.number
 
 
 @router.post("/sessions/{sid}/items")
@@ -545,6 +653,8 @@ def add_item(sid: str, body: AddItemIn, access: Access = Depends(get_access), db
             if i.position > replaced.position:
                 i.position += 1
         position = replaced.position + 1
+        if body.scope == "always" and replaced.plan_item_id:
+            swap_in_plan(db, access, replaced.plan_item_id, v)
     db.add(
         SessionItem(
             session_id=s.id, variant_id=v.id, position=position, target=target, status="pending",
@@ -737,6 +847,7 @@ class SymptomIn(BaseModel):
     red_flags: list[str] = []
     red_flags_none: bool = False
     note: str | None = Field(None, max_length=1000)
+    leg_symptoms: Literal["nao", "igual", "novo", "pior"] | None = None
 
 
 @router.post("/sessions/{sid}/symptoms")
@@ -749,7 +860,7 @@ def session_symptoms(sid: str, body: SymptomIn, access: Access = Depends(get_acc
         ck = CheckIn(
             patient_id=access.patient.id, local_date=s.local_date, moment="during_session", session_id=s.id,
             regions=_clean_regions(body.regions), red_flags=flags, red_flags_none=body.red_flags_none and not flags,
-            note=body.note, client_uuid=body.client_uuid,
+            note=body.note, client_uuid=body.client_uuid, leg_symptoms=body.leg_symptoms,
         )
         db.add(ck)
         db.flush()
@@ -828,6 +939,7 @@ class CheckInIn(BaseModel):
     red_flags: list[str] = []
     red_flags_none: bool = False
     note: str | None = Field(None, max_length=1000)
+    leg_symptoms: Literal["nao", "igual", "novo", "pior"] | None = None
 
 
 @router.post("/checkins")
@@ -851,7 +963,7 @@ def create_checkin(body: CheckInIn, access: Access = Depends(get_access), db: Se
         ck = CheckIn(
             patient_id=pid, local_date=today, moment=body.moment, session_id=session.id if session else None,
             regions=_clean_regions(body.regions), red_flags=flags, red_flags_none=body.red_flags_none and not flags,
-            note=body.note, client_uuid=body.client_uuid,
+            note=body.note, client_uuid=body.client_uuid, leg_symptoms=body.leg_symptoms,
         )
         db.add(ck)
         db.flush()
@@ -873,7 +985,11 @@ def create_checkin(body: CheckInIn, access: Access = Depends(get_access), db: Se
             effects.append("symptoms_yellow")
         db.commit()
     ctx = make_ctx(db, access)
+    from ..views import DAY_MODE_TEXT
+
     return {
+        "day_mode": ctx.day_mode,
+        "day_mode_text": DAY_MODE_TEXT.get(ctx.day_mode),
         "checkin": checkin_dict(ck),
         "hold": hold_dict(ctx.hold),
         "effects": effects,
@@ -1036,7 +1152,7 @@ def decide_suggestion(body: SuggestionDecideIn, access: Access = Depends(get_acc
         db.add(SuggestionDecision(patient_id=pid, key=body.key, decision="declined", reason=body.reason, decided_by_id=access.actor.id))
         db.commit()
         return {"status": "declined"}
-    if access.can()["edit_plan"]:
+    if access.can()["edit_plan"] and not (access.is_self and access.accompanied):
         plan = get_plan(db, pid)
         base = latest_published(db, plan.id)
         today = local_today(access.patient.timezone)

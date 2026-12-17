@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .catalog import ACTIVITY_LABELS
-from .clock import local_date_of, utcnow, weekday_plain
+from .clock import WEEKDAYS, local_date_of, utcnow, weekday_plain
 from .decision import PatientContext, decide, restriction_matches, restriction_source_label
 from .models import (
     CheckIn,
@@ -44,6 +44,14 @@ def variant_brief(v: ExerciseVariant) -> dict:
         "muscles": v.muscles or [],
         "side_label": v.side_label,
         "custom": v.owner_id is not None,
+        "base_color": v.base_color,
+        "group_key": v.group_key,
+        "location": v.location,
+        "phase": v.phase,
+        "limit": v.limit_text,
+        "sources": v.sources or [],
+        "swaps": v.swaps or [],
+        "active": v.active is not False,
     }
 
 
@@ -145,6 +153,62 @@ def session_brief(s: WorkoutSession) -> dict:
     }
 
 
+def home_items(db: Session, ctx: PatientContext, variants: dict[str, ExerciseVariant], weekday: int) -> tuple[str, list[PlanItem]]:
+    """Itens do treino em casa como itens de ficha (não gravados)."""
+    from .plans import DOSE_FIELDS  # noqa: F401
+    from .semaforo import expand_template, latest_template, templates_data
+
+    t = latest_template(db, "coluna-joelhos-casa")
+    if t is None:
+        return "Em casa", []
+    out = []
+    days = expand_template(db, t)
+    raw = days[0]["itens"] if days else []
+    bike = templates_data().get("bike") or {}
+    for pos, it in enumerate(raw):
+        if it["exercicio_id"] not in variants:
+            continue
+        reps = it.get("reps") or [None, None]
+        seg = it.get("seg") or [None, None]
+        out.append(PlanItem(
+            id=f"casa-{weekday}-{pos}", item_key=f"casa-{it['exercicio_id']}", weekday=weekday, position=pos, variant_id=it["exercicio_id"],
+            sets_min=it.get("series"), sets_max=it.get("series"), reps_min=reps[0], reps_max=reps[1], hold_s=seg[0],
+            hold_s_max=seg[1] if seg[1] != seg[0] else None, per_side=bool(it.get("por_lado")), rest_s_min=it.get("descanso_s"),
+            rest_s_max=it.get("descanso_s"), block=it.get("bloco"), essential=bool(it.get("essencial")), optional=False,
+        ))
+    if "bike" in variants:
+        lo, hi = bike.get("min", 20), bike.get("max", 30)
+        out.append(PlanItem(id=f"casa-{weekday}-bike", item_key="casa-bike", weekday=weekday, position=len(out), variant_id="bike",
+                            duration_min_s=lo * 60, duration_max_s=hi * 60, block="cardio", essential=False, optional=True, per_side=False,
+                            notes="Se tiver bicicleta em casa. Se não tiver, registre \"bike não feita\"."))
+    return t.name, out
+
+
+def green_alternatives(ctx: PatientContext, variants: dict[str, ExerciseVariant], limit: int = 3, location: str = "academia") -> list[dict]:
+    out = []
+    for v in sorted(variants.values(), key=lambda x: x.name):
+        if not v.active or not v.base_color or v.category in ("cardio",) or v.group_key in ("coluna", "mobilidade"):
+            continue
+        if v.location not in (location, "ambos"):
+            continue
+        d = decide(ctx, v)
+        if d.state == "green" and d.can_start:
+            out.append(variant_brief(v))
+        if len(out) >= limit:
+            break
+    return out
+
+
+DAY_MODE_TEXT = {
+    "normal": None,
+    "leve_pernas": "Hoje é leve para pernas: saem os amarelos de perna. O resto segue.",
+    "leve": "Hoje é leve: só os verdes, 2 séries, esforço até 5 e bicicleta leve de 20 min.",
+    "parar": "Sem treino hoje. Fale com o fisio ou o médico.",
+    "emergencia": "Procure o pronto-socorro agora ou ligue 192.",
+    "nao_avaliado": "Responda \"Como você está\" para liberar o treino completo. Até lá, só os verdes.",
+}
+
+
 def build_week(db: Session, ctx: PatientContext, start: date, draft: PlanVersion | None = None) -> dict:
     patient: User = ctx.patient
     today = ctx.today
@@ -176,19 +240,41 @@ def build_week(db: Session, ctx: PatientContext, start: date, draft: PlanVersion
         return version_cache[v.id]
 
     since = local_date_of(patient.created_at, patient.timezone) or today
+    from .models import DayOverride
+    from .plan_rules import program_week
+
+    overrides = {
+        o.local_date: o
+        for o in db.scalars(select(DayOverride).where(DayOverride.patient_id == patient.id, DayOverride.local_date >= start, DayOverride.local_date <= end)).all()
+    }
+    cur = effective_version(db, plan.id, today) if plan else None
+    program_start = date.fromisoformat(cur.program["start"]) if cur is not None and (cur.program or {}).get("start") else None
     days = []
     for i in range(7):
         d = start + timedelta(days=i)
         version = draft if draft is not None else (effective_version(db, plan.id, d) if plan else None)
+        if draft is None:
+            from .routers.workouts import scheduled_version
+            version = scheduled_version(db, patient.id, d, version)
+        ovr = overrides.get(d) if draft is None else None
         items_out: list[dict] = []
         focus, note = "Descanso", None
         cardio = None
+        src_wd = d.weekday()
+        if ovr is not None and ovr.kind == "swap_in" and ovr.source_weekday is not None:
+            src_wd = ovr.source_weekday
         if version is not None:
             items, pdays = version_data(version)
-            pday = pdays.get(d.weekday())
+            pday = pdays.get(src_wd)
             if pday is not None:
                 focus, note = pday.focus, pday.note
-            for it in [x for x in items if x.weekday == d.weekday()]:
+            day_items = [x for x in items if x.weekday == src_wd]
+            if ovr is not None and ovr.kind == "home":
+                focus, day_items = home_items(db, ctx, variants, d.weekday())
+                note = ovr.note
+            elif ovr is not None and ovr.kind == "swap_in":
+                note = ovr.note or f"Treino de {WEEKDAYS[src_wd]} trazido para este dia."
+            for it in day_items:
                 v = variants.get(it.variant_id)
                 if v is None:
                     continue
@@ -214,6 +300,10 @@ def build_week(db: Session, ctx: PatientContext, start: date, draft: PlanVersion
         statuses = status_by_day.get(d, [])
         if not items_out and not day_sessions:
             status = "rest"
+        elif ovr is not None and ovr.kind == "moved" and not day_sessions:
+            status = "moved"
+        elif ovr is not None and ovr.kind == "skipped" and not day_sessions:
+            status = "skipped"
         elif day_sessions:
             if any(s.status == "open" for s in day_sessions):
                 status = "in_progress"
@@ -223,9 +313,11 @@ def build_week(db: Session, ctx: PatientContext, start: date, draft: PlanVersion
                 status = "done"
             else:
                 status = "partial"
+            if status == "done" and any(getattr(s, "location", "academia") == "casa" for s in day_sessions):
+                status = "done_home"
         elif d < today:
             # Dias anteriores à criação da conta não contam como falta.
-            status = "missed" if d >= since else "planned"
+            status = "missed" if d >= since or (program_start is not None and d >= program_start) else "planned"
         elif d == today:
             status = "today"
         else:
@@ -244,8 +336,30 @@ def build_week(db: Session, ctx: PatientContext, start: date, draft: PlanVersion
                 "status": status,
                 "sessions": [session_brief(s) for s in day_sessions],
                 "cardio": cardio,
+                "override": {"kind": ovr.kind, "moved_to": ovr.moved_to, "source_weekday": ovr.source_weekday, "note": ovr.note} if ovr is not None else None,
+                "has_essential": any(x["dose"].get("essential") for x in items_out),
             }
         )
+
+    today_day = next((x for x in days if x["date"] == today), None)
+    notice = None
+    if today_day and today_day["items"] and today_day["status"] in ("today", "in_progress"):
+        strength = [x for x in today_day["items"] if x["dose"].get("block") == "forca" or (x["dose"].get("block") is None and x["variant"]["category"] == "strength")]
+        if strength and not any(x["decision"]["can_start"] for x in strength):
+            notice = {
+                "code": "SEM_FORCA_LIBERADA",
+                "text": "Nenhum exercício de força está liberado hoje. Veja o motivo e escolha uma alternativa verde.",
+                "alternatives": green_alternatives(ctx, variants, location="casa" if (today_day["override"] or {}).get("kind") == "home" else "academia"),
+            }
+    missed = [x for x in days if x["status"] == "missed"]
+    missed_text = None
+    if today_day and missed and today_day["items"]:
+        names = [WEEKDAYS[x["weekday"]].split("-")[0] for x in missed]
+        joined = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " e " + names[-1]
+        verb = "passou" if len(names) == 1 else "passaram"
+        missed_text = f"{joined.capitalize()} já {verb}, tudo bem. Hoje é {today_day['focus']}."
+    current = effective_version(db, plan.id, today) if plan else None
+    program = program_week(current.program if current else None, start)
 
     return {
         "today": today,
@@ -260,6 +374,11 @@ def build_week(db: Session, ctx: PatientContext, start: date, draft: PlanVersion
         "region_status": ctx.region_status,
         "open_session": open_session_brief(db, patient.id, today),
         "days": days,
+        "day_mode": ctx.day_mode,
+        "day_mode_text": DAY_MODE_TEXT.get(ctx.day_mode),
+        "program": program,
+        "notice": notice,
+        "missed_text": missed_text,
     }
 
 

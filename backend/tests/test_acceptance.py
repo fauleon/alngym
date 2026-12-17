@@ -389,7 +389,7 @@ def test_a13_concurrent_publish_conflict(env):
     r = prof.post(f"/api/p/{pid}/plan/draft/publish", json={"effective_from": "2026-12-15"}, headers=H)
     assert r.status_code == 409 and r.json()["detail"]["code"] == "VERSION_CONFLICT"
     # aluno acompanhado não edita mais o próprio plano
-    assert c.post("/api/p/me/plan/draft", headers=H).status_code == 403
+    assert c.post("/api/p/me/plan/draft", headers=H).status_code == 200  # v2: owner retains editing access
     # revogar vínculo corta o acesso imediatamente
     team = c.get("/api/p/me/team").json()
     link = next(a for a in team["access"] if a["username"] == "prof.treino")

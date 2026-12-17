@@ -291,7 +291,7 @@ class Access:
         s = self.is_self
         return {
             "log_training": s,
-            "edit_plan": (s and not self._team_has("training_write")) or ((not s) and "training_write" in self.scopes),
+            "edit_plan": s or ((not s) and "training_write" in self.scopes),
             "record_clearance": s and not self.accompanied,
             "request_review": s,
             "publish_clearance": (not s) and "clinical_write" in self.scopes,

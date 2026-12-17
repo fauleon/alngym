@@ -5,7 +5,7 @@ import { ApiError, post } from '../../api/client'
 import type { User } from '../../api/types'
 import { Button, Input } from '../../components/ui'
 import { PasswordInput } from '../../components/password'
-import { Logo } from '../../components/Logo'
+import { BrandLogo } from '../../components/Logo'
 import { rememberLoginPassword, useAuth } from '../../state/auth'
 import { haptic, unlockAudio } from '../../lib/device'
 
@@ -52,15 +52,16 @@ export default function Login() {
   }
 
   return (
-    <div className="auth">
+    <div className="auth auth-login">
       <div className="auth-brand">
-        <Logo className="auth-logo" />
-        <span className="auth-name">ALN Gym</span>
+        <BrandLogo />
       </div>
       <div className="auth-hero">
+        <p className="auth-eyebrow">SEU RITMO. SUA EVOLUÇÃO.</p>
         <h1 className="auth-title">
-          Treino, saúde e dieta <em>no mesmo lugar.</em>
+          Mais força. Mais saúde. <em>Mais você.</em>
         </h1>
+        <p className="auth-description">Seu treino, sua saúde e cada conquista. Tudo no mesmo lugar, um dia de cada vez.</p>
         <div className="auth-features" aria-hidden>
           <span className="count-chip">
             <Dumbbell size={14} /> Ficha semanal
@@ -73,7 +74,8 @@ export default function Login() {
           </span>
         </div>
       </div>
-      <form className="auth-card" onSubmit={submit} noValidate>
+      <form className="auth-card" onSubmit={submit} noValidate aria-labelledby="login-title">
+        <div className="login-heading"><span className="auth-eyebrow">VAMOS CONTINUAR?</span><h2 id="login-title">Seu próximo passo começa aqui.</h2><p>Acesse sua conta para cuidar de você.</p></div>
         <Input
           ref={userRef}
           label="Usuário"

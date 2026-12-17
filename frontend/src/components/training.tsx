@@ -87,6 +87,7 @@ export const ExerciseCard = memo(function ExerciseCard({ variant, dose, decision
       </span>
       <span className="ex-body">
         <span className="ex-name">
+          {dose?.essential && <span className="ex-star" aria-label="essencial">★ </span>}
           {variant.name}
           {optional && <span className="ex-opt">opcional</span>}
         </span>
@@ -107,9 +108,10 @@ export const ExerciseCard = memo(function ExerciseCard({ variant, dose, decision
           </span>
         )}
         <span className="ex-state-line">
-          <StatusBadge state={state} />
+          <StatusBadge state={state} label={state === 'yellow' && decision.can_start ? 'Com precaução' : undefined} />
         </span>
         {reason && <span className="ex-reason">{reason}</span>}
+        {state === 'yellow' && decision.limit && <span className="ex-reason">{decision.limit}</span>}
         {decision.source_label && <span className="ex-source">{decision.source_label}</span>}
         {note && <span className="ex-reason">{note}</span>}
         {isCardio && minutesDone > 0 && <span className="ex-source">{fmtNum(minutesDone, 0)} min feitos hoje</span>}
@@ -151,6 +153,9 @@ export const ExerciseCard = memo(function ExerciseCard({ variant, dose, decision
 
 const DOT: Record<string, string> = {
   done: 'dot-done',
+  done_home: 'dot-done',
+  moved: 'dot-planned',
+  skipped: 'dot-missed',
   partial: 'dot-partial',
   missed: 'dot-missed',
   in_progress: 'dot-progress',
@@ -161,6 +166,9 @@ const DOT: Record<string, string> = {
 const STATUS_TEXT: Record<string, string> = {
   rest: 'descanso',
   done: 'treino concluído',
+  done_home: 'feito em casa',
+  moved: 'treino movido',
+  skipped: 'não fui',
   partial: 'treino parcial',
   missed: 'treino não feito',
   in_progress: 'treino em andamento',
